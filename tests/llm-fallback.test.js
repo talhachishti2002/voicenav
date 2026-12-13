@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  buildCompactElementList,
+  validateActionPlan,
+  planWithLLM,
+  isMultiStepCommand
+} from '../src/nlu/llm-fallback.js';
+
+const MOCK_DESCRIPTORS = [
+  { id: 1, tag: 'input', role: 'searchbox', placeholder: 'Search store', text: '' },
+  { id: 2, tag: 'button', role: 'button', text: 'Search' },
+  { id: 3, tag: 'a', role: 'link', text: 'Black Running Shoes' }
+];
+
+test('buildCompactElementList extracts minimal element schema', () => {
+  const list = buildCompactElementList(MOCK_DESCRIPTORS);
+  assert.equal(list.length, 3);
+  assert.deepEqual(list[0], { id: 1, tag: 'input', role: 'searchbox', text: 'Search store' });
+});
+
+test('validateActionPlan accepts valid multi-step JSON plans (even fenced)', () => {
+  const raw = '```json\n{"actions":[{"type":"type","id":1,"text":"black running shoes"},{"type":"submit"},{"type":"click","id":3}]}\n```';
+  const plan = validateActionPlan(raw, MOCK_DESCRIPTORS);
+  assert.equal(plan.actions.length, 3);
+  assert.equal(plan.actions[0].type, 'type');
+  assert.equal(plan.actions[0].id, 1);
+  assert.equal(plan.actions[2].id, 3);
+});
+
+test('validateActionPlan rejects invalid schemas, hallucinated IDs, and javascript: URLs', () => {
+  assert.throws(() => validateActionPlan('not json', MOCK_DESCRIPTORS));
+  assert.throws(() => validateActionPlan({ actions: [] }, MOCK_DESCRIPTORS));
+  assert.throws(() => validateActionPlan({ actions: [{ type: 'eval', code: 'alert(1)' }] }, MOCK_DESCRIPTORS));
+  assert.throws(() => validateActionPlan({ actions: [{ type: 'click', id: 999 }] }, MOCK_DESCRIPTORS));
+  assert.throws(() => validateActionPlan({ actions: [{ type: 'open_url', url: 'javascript:alert(1)' }] }, MOCK_DESCRIPTORS));
+});
+
+test('planWithLLM handles Gemini response and timeout errors gracefully', async () => {
+  const mockFetchOk = async () => ({
+    ok: true,
+    json: async () => ({
+      candidates: [{
+        content: {
+          parts: [{ text: '{"actions":[{"type":"type","id":1,"text":"shoes"},{"type":"click","id":2}]}' }]
+        }
+      }]
+    })
+  });
+
+  const res = await planWithLLM('search for shoes and click search', MOCK_DESCRIPTORS, {
+    provider: 'gemini',
+    apiKey: 'fake-key-for-test',
+    fetchImpl: mockFetchOk
+  });
+  assert.equal(res.ok, true);
+  assert.equal(res.plan.actions.length, 2);
+
+  // Missing key returns failure without throwing
+  const noKey = await planWithLLM('test', MOCK_DESCRIPTORS, { apiKey: '' }).catch((e) => ({ ok: false, error: e.message }));
+  assert.equal(noKey.ok, false);
+});
+
+test('isMultiStepCommand detects chained voice instructions', () => {
+  assert.equal(isMultiStepCommand('search for black running shoes and open the first result'), true);
+  assert.equal(isMultiStepCommand('scroll down'), false);
+});

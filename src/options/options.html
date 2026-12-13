@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoiceNav Settings</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --success: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 680px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    .subtitle { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .row:last-child { margin-bottom: 0; }
+    .row-inline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    label { font-size: 13px; font-weight: 500; }
+    input[type="text"], input[type="password"], select, input[type="number"] {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(59, 130, 246, 0.1);
+      border-left: 3px solid var(--primary);
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+    .actions { display: flex; align-items: center; gap: 12px; }
+    button {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status { font-size: 13px; color: var(--success); }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>VoiceNav Settings</h1>
+    <p class="subtitle">Configure speech recognition, TTS feedback, semantic AI, and optional LLM fallback.</p>
+
+    <form id="options-form">
+      <section class="card">
+        <h2>Speech &amp; Navigation</h2>
+        <div class="row">
+          <label for="language">Speech Recognition Language</label>
+          <select id="language">
+            <option value="en-US">English (US) — en-US</option>
+            <option value="en-PK">English (Pakistan) — en-PK</option>
+            <option value="ur-PK">Urdu (Pakistan) — ur-PK</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="speech-rate">TTS Speech Speed (<span id="speech-rate-val">1.0</span>x)</label>
+          <input id="speech-rate" type="range" min="0.6" max="1.8" step="0.1" value="1.0" />
+        </div>
+        <div class="row">
+          <label for="scroll-ratio">Scroll Distance (% of viewport: <span id="scroll-ratio-val">80</span>%)</label>
+          <input id="scroll-ratio" type="range" min="40" max="100" step="5" value="80" />
+        </div>
+        <div class="row-inline">
+          <label for="tts-enabled">Spoken Feedback (TTS)</label>
+          <input id="tts-enabled" type="checkbox" checked />
+        </div>
+        <div class="row-inline">
+          <label for="push-to-talk">Push-to-Talk Mode (hold Space in side panel)</label>
+          <input id="push-to-talk" type="checkbox" />
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Appearance &amp; Accessibility</h2>
+        <div class="row-inline">
+          <label for="overlay-color">Numbered Overlay Badge Color</label>
+          <input id="overlay-color" type="color" value="#2563eb" />
+        </div>
+        <div class="row-inline">
+          <label for="high-contrast">High-Contrast Side Panel Mode</label>
+          <input id="high-contrast" type="checkbox" />
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>AI Engines</h2>
+        <div class="row-inline">
+          <label for="embeddings-enabled">In-Browser Semantic Embeddings (MiniLM-L6-v2)</label>
+          <input id="embeddings-enabled" type="checkbox" />
+        </div>
+        <div class="row-inline">
+          <label for="llm-enabled">Optional LLM Fallback Planner (Multi-step &amp; Complex Commands)</label>
+          <input id="llm-enabled" type="checkbox" />
+        </div>
+        <div class="row">
+          <label for="llm-provider">LLM Provider</label>
+          <select id="llm-provider">
+            <option value="gemini">Google Gemini (gemini-2.0-flash)</option>
+            <option value="openai">OpenAI (gpt-4o-mini)</option>
+          </select>
+        </div>
+        <div class="row">
+          <label for="llm-api-key">API Key (Optional)</label>
+          <input id="llm-api-key" type="password" placeholder="Paste Gemini or OpenAI API key..." autocomplete="off" />
+        </div>
+        <div class="note">
+          <strong>Privacy Notice:</strong> Core VoiceNav features (rule NLU, ML classifier, fuzzy/TF-IDF matching, and MiniLM embeddings) run 100% locally. Your optional API key is stored only in <code>chrome.storage.local</code> on your machine and is never transmitted anywhere except directly to your selected LLM provider when LLM Fallback is enabled.
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="submit">Save Settings</button>
+        <span id="save-status" class="status" role="status" aria-live="polite"></span>
+      </div>
+    </form>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

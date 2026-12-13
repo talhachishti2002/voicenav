@@ -40,6 +40,27 @@ body {
   gap: 8px;
 }
 
+.vn-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vn-icon-btn {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 7px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.vn-icon-btn:hover {
+  border-color: var(--primary);
+}
+
 .vn-brand {
   display: flex;
   align-items: center;

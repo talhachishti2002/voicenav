@@ -25,6 +25,7 @@ const intentMeta = document.getElementById('intent-meta');
 const confidencePill = document.getElementById('confidence-pill');
 const commandLog = document.getElementById('command-log');
 const clearLogBtn = document.getElementById('clear-log-btn');
+const openOptionsBtn = document.getElementById('open-options-btn');
 const helpCard = document.getElementById('help-card');
 const helpList = document.getElementById('help-list');
 const closeHelpBtn = document.getElementById('close-help-btn');
@@ -119,14 +120,19 @@ async function resolveSemanticIfNeeded(text, reply) {
         slots
       });
     } else {
-      currentReply = {
-        ok: false,
-        intent: 'unknown',
-        confidence: semIntent.confidence,
-        source: 'semantic',
-        error: `Did not understand: "${text}"`,
-        spoken: "Sorry, I didn't understand that command."
-      };
+      const settings = cachedSettings || await refreshSettings();
+      if (settings.llmEnabled && settings.llmApiKey) {
+        currentReply = await chrome.runtime.sendMessage({ type: 'LLM_FALLBACK', text });
+      } else {
+        currentReply = {
+          ok: false,
+          intent: 'unknown',
+          confidence: semIntent.confidence,
+          source: 'semantic',
+          error: `Did not understand: "${text}"`,
+          spoken: "Sorry, I didn't understand that command."
+        };
+      }
     }
     setStatus(isListening ? 'Listening' : 'Idle', isListening ? 'listening' : 'idle');
   }
@@ -380,6 +386,12 @@ manualForm?.addEventListener('submit', async (e) => {
 
 clearLogBtn.addEventListener('click', () => {
   commandLog.innerHTML = '';
+});
+
+openOptionsBtn?.addEventListener('click', () => {
+  if (chrome.runtime?.openOptionsPage) {
+    chrome.runtime.openOptionsPage();
+  }
 });
 
 closeHelpBtn?.addEventListener('click', () => {

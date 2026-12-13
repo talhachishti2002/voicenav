@@ -19,6 +19,7 @@
   "side_panel": {
     "default_path": "src/sidepanel/sidepanel.html"
   },
+  "options_page": "src/options/options.html",
   "background": {
     "service_worker": "src/background/service-worker.js",
     "type": "module"

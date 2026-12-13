@@ -4,6 +4,7 @@ import { classifyRule, normalizeUtterance } from '../nlu/rule-classifier.js';
 import { classifyML } from '../nlu/ml-classifier.js';
 import { extractSlots } from '../nlu/slot-extractor.js';
 import { INTENTS } from '../nlu/intents.js';
+import { planWithLLM, isMultiStepCommand } from '../nlu/llm-fallback.js';
 
 const log = createLogger('SW');
 let mlModelPromise = null;
@@ -205,6 +206,107 @@ async function executeBrowserIntent(intent, slots) {
   }
 }
 
+async function executeLLMPlan(text, settings) {
+  const scanRes = await sendToActiveTab({ type: 'SCAN_DOM' });
+  if (!scanRes.ok) {
+    return {
+      ok: false,
+      restricted: scanRes.restricted,
+      error: scanRes.error,
+      spoken: scanRes.restricted ? 'Cannot run on this browser page' : 'Unable to reach page'
+    };
+  }
+
+  const descriptors = scanRes.response?.descriptors || [];
+  const llmRes = await planWithLLM(text, descriptors, {
+    provider: settings.llmProvider || 'gemini',
+    apiKey: settings.llmApiKey,
+    timeoutMs: 10000
+  });
+
+  if (!llmRes.ok) {
+    return { ok: false, fallbackToLocal: true, error: llmRes.error };
+  }
+
+  const stepLogs = [];
+  let lastSpoken = 'Done';
+
+  for (const act of llmRes.plan.actions) {
+    if (act.type === 'open_url') {
+      await chrome.tabs.update(scanRes.tabId, { url: act.url });
+      stepLogs.push(`Opened ${act.url}`);
+      lastSpoken = `Opening ${act.url}`;
+      continue;
+    }
+
+    const mappedCommand = {
+      intent:
+        act.type === 'type' ? 'type_text'
+          : act.type === 'scroll' ? `scroll_${act.direction || 'down'}`
+          : act.type,
+      slots: {
+        text: act.text || null,
+        target: null,
+        url: act.url || null,
+        direction: act.direction || null
+      },
+      resolvedElementId: act.id,
+      transcript: text,
+      confidence: 1
+    };
+
+    const execRes = await sendToActiveTab({
+      type: 'EXECUTE_ACTION',
+      command: mappedCommand,
+      options: { scrollRatio: settings.scrollRatio, overlayColor: settings.overlayColor }
+    });
+
+    const resp = execRes.response || { ok: false, error: execRes.error };
+    if (resp.needsConfirmation) {
+      await setSessionState({ pendingConfirmation: resp.pendingCommand });
+      return {
+        ok: false,
+        needsConfirmation: true,
+        intent: 'llm_plan',
+        confidence: 1,
+        source: `llm-${llmRes.provider}`,
+        error: resp.error,
+        spoken: resp.spoken
+      };
+    }
+
+    if (!resp.ok) {
+      return {
+        ok: false,
+        intent: 'llm_plan',
+        confidence: 1,
+        source: `llm-${llmRes.provider}`,
+        error: resp.error || 'LLM step failed',
+        spoken: resp.spoken || 'One of the planned steps failed'
+      };
+    }
+    stepLogs.push(resp.ack || act.type);
+    if (resp.spoken) lastSpoken = resp.spoken;
+  }
+
+  await appendHistory({
+    text,
+    intent: 'llm_plan',
+    confidence: 1,
+    ok: true,
+    timestamp: Date.now()
+  });
+
+  return {
+    ok: true,
+    intent: 'llm_plan',
+    confidence: 1,
+    source: `llm-${llmRes.provider}`,
+    ack: stepLogs.join(' → '),
+    spoken: lastSpoken
+  };
+}
+
 async function processCommandTranscript(text) {
   const settings = await getSettings();
   const session = await getSessionState();
@@ -241,6 +343,15 @@ async function processCommandTranscript(text) {
     }
   }
 
+  // Optional LLM planner for multi-step commands when enabled with a key.
+  if (settings.llmEnabled && settings.llmApiKey && isMultiStepCommand(text)) {
+    const llmPlanResult = await executeLLMPlan(text, settings);
+    if (!llmPlanResult.fallbackToLocal) {
+      return llmPlanResult;
+    }
+    log.warn('Multi-step LLM plan fell back to local NLU:', llmPlanResult.error);
+  }
+
   const classification = await classifyUtterance(text);
   const slots = extractSlots(text, classification.intent);
 
@@ -254,6 +365,13 @@ async function processCommandTranscript(text) {
         confidence: classification.confidence,
         source: classification.source
       };
+    }
+    if (settings.llmEnabled && settings.llmApiKey) {
+      const llmFallbackResult = await executeLLMPlan(text, settings);
+      if (!llmFallbackResult.fallbackToLocal) {
+        return llmFallbackResult;
+      }
+      log.warn('LLM fallback failed:', llmFallbackResult.error);
     }
     return {
       ok: false,
@@ -414,6 +532,24 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
         const result = await processCommandTranscript(text);
         sendResponse(result);
+        break;
+      }
+
+      case 'LLM_FALLBACK': {
+        const settings = await getSettings();
+        if (!settings.llmEnabled || !settings.llmApiKey) {
+          sendResponse({
+            ok: false,
+            intent: 'unknown',
+            confidence: 0,
+            source: 'local',
+            error: `Did not understand: "${message.text}"`,
+            spoken: "Sorry, I didn't understand that command."
+          });
+          break;
+        }
+        const llmRes = await executeLLMPlan(message.text, settings);
+        sendResponse(llmRes);
         break;
       }
 
