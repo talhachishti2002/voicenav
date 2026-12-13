@@ -17,6 +17,7 @@
         </div>
       </div>
       <div class="vn-header-actions">
+        <button id="help-btn" class="vn-icon-btn" type="button" title="Commands Help" aria-label="Show Command Cheat Sheet" aria-expanded="false">?</button>
         <button id="open-options-btn" class="vn-icon-btn" type="button" title="Settings" aria-label="Open VoiceNav Settings">⚙</button>
         <span id="status-badge" class="vn-badge vn-badge-idle" role="status" aria-live="polite">Idle</span>
       </div>
@@ -24,6 +25,7 @@
 
     <section class="vn-mic-section" aria-label="Voice Capture Controls">
       <button id="mic-toggle-btn" class="vn-mic-btn" type="button" aria-pressed="false">
+        <span class="vn-mic-ring" aria-hidden="true"></span>
         <span class="vn-mic-dot" aria-hidden="true"></span>
         <span id="mic-btn-label">Start Listening</span>
       </button>
@@ -36,7 +38,7 @@
           <input type="checkbox" id="embeddings-toggle" />
           <span>Semantic AI</span>
         </label>
-        <span class="vn-hint"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></span>
+        <span id="ptt-hint" class="vn-hint"><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></span>
       </div>
     </section>
 
@@ -66,6 +68,7 @@
         <h2>Command Cheat Sheet</h2>
         <button id="close-help-btn" class="vn-link-btn" type="button">Close</button>
       </div>
+      <p id="help-context-hint" class="vn-help-context"></p>
       <ul id="help-list" class="vn-help-list"></ul>
     </section>
 

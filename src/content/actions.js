@@ -4,6 +4,9 @@ import { rankElementsHybrid } from '../matching/tfidf.js';
 
 const DESTRUCTIVE_PATTERN = /\b(delete\s+account|close\s+account|remove\s+account|delete\s+forever|permanently\s+delete|confirm\s+purchase|place\s+order|complete\s+order|pay\s+now|checkout|buy\s+now|send\s+money|transfer\s+funds)\b/i;
 
+// Track scroll history on the current page for "undo"
+const scrollHistory = [];
+
 /**
  * Check whether an element label or text represents a destructive/irreversible action
  * that requires explicit spoken confirmation before clicking or submitting.
@@ -134,29 +137,46 @@ export function executePageAction(command, options = {}) {
 
   switch (intent) {
     case 'scroll_down': {
+      scrollHistory.push({ type: 'scroll', y: window.scrollY || 0 });
       const amount = Math.round((window.innerHeight || 800) * scrollRatio);
       window.scrollBy({ top: amount, behavior: 'smooth' });
       return { ok: true, spoken: 'Scrolling down', ack: 'Scrolled down' };
     }
 
     case 'scroll_up': {
+      scrollHistory.push({ type: 'scroll', y: window.scrollY || 0 });
       const amount = Math.round((window.innerHeight || 800) * scrollRatio);
       window.scrollBy({ top: -amount, behavior: 'smooth' });
       return { ok: true, spoken: 'Scrolling up', ack: 'Scrolled up' };
     }
 
     case 'scroll_top': {
+      scrollHistory.push({ type: 'scroll', y: window.scrollY || 0 });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return { ok: true, spoken: 'Scrolled to top', ack: 'Scrolled to top' };
     }
 
     case 'scroll_bottom': {
+      scrollHistory.push({ type: 'scroll', y: window.scrollY || 0 });
       const maxY = Math.max(
         document.body?.scrollHeight || 0,
         document.documentElement?.scrollHeight || 0
       );
       window.scrollTo({ top: maxY, behavior: 'smooth' });
       return { ok: true, spoken: 'Scrolled to bottom', ack: 'Scrolled to bottom' };
+    }
+
+    case 'undo': {
+      if (scrollHistory.length > 0) {
+        const last = scrollHistory.pop();
+        window.scrollTo({ top: last.y, behavior: 'smooth' });
+        return { ok: true, spoken: 'Undid last scroll', ack: `Restored scroll to ${Math.round(last.y)}px` };
+      }
+      if (window.history.length > 1) {
+        window.history.back();
+        return { ok: true, spoken: 'Undid navigation', ack: 'Navigated back' };
+      }
+      return { ok: false, spoken: 'Nothing to undo', error: 'No scroll or navigation history to undo' };
     }
 
     case 'go_back': {

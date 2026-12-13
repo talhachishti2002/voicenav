@@ -598,5 +598,53 @@
   {
     "text": "select username input",
     "intent": "focus"
+  },
+  {
+    "text": "jump to the reviews section",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "skip to pricing section",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "go to troubleshooting section",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "scroll to the changelog section",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "jump to the footer section",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "skip to overview",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "undo last change",
+    "intent": "undo"
+  },
+  {
+    "text": "revert that scroll",
+    "intent": "undo"
+  },
+  {
+    "text": "undo scroll down",
+    "intent": "undo"
+  },
+  {
+    "text": "undo my scroll",
+    "intent": "undo"
+  },
+  {
+    "text": "revert last navigation",
+    "intent": "undo"
+  },
+  {
+    "text": "undo please",
+    "intent": "undo"
   }
 ]

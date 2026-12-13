@@ -184,12 +184,23 @@ async function executeBrowserIntent(intent, slots) {
     }
 
     case 'help': {
+      let contextHint = 'Try saying "scroll down", "show numbers", or "search for ...".';
+      const scanRes = await sendToActiveTab({ type: 'SCAN_DOM' });
+      if (scanRes.ok && scanRes.response?.ok) {
+        const count = scanRes.response.descriptors?.length || 0;
+        const secCount = scanRes.response.sections?.length || 0;
+        const hasSearch = scanRes.response.descriptors?.some(
+          (d) => d.type === 'search' || d.role === 'searchbox' || /search/i.test(d.searchableText)
+        );
+        contextHint = `This page has ${count} actionable elements${hasSearch ? ', a search box' : ''}, and ${secCount} sections.`;
+      }
       return {
         ok: true,
         showHelp: true,
+        contextHint,
         commands: INTENTS.map((i) => ({ name: i.name, example: i.examples[0], description: i.description })),
         ack: 'Displayed command help',
-        spoken: 'Here are the commands you can say'
+        spoken: `Here are available commands. ${contextHint}`
       };
     }
 

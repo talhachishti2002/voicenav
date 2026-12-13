@@ -16,6 +16,28 @@
   box-sizing: border-box;
 }
 
+:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+body.high-contrast {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-2: #141414;
+  --border: #ffffff;
+  --text: #ffffff;
+  --muted: #fde047;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+}
+
+body.high-contrast .vn-card,
+body.high-contrast .vn-mic-btn,
+body.high-contrast .vn-icon-btn {
+  border-width: 2px;
+}
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -118,6 +140,7 @@ body {
 }
 
 .vn-mic-btn {
+  position: relative;
   width: 100%;
   display: inline-flex;
   align-items: center;
@@ -132,6 +155,32 @@ body {
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease;
+}
+
+.vn-mic-ring {
+  display: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  position: absolute;
+  left: 16px;
+}
+
+.vn-mic-btn.is-listening .vn-mic-ring {
+  display: inline-block;
+  animation: ring-pulse 1.4s infinite ease-out;
+}
+
+@keyframes ring-pulse {
+  0% { transform: scale(0.8); opacity: 0.9; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+.vn-help-context {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: #93c5fd;
 }
 
 .vn-mic-btn:hover {

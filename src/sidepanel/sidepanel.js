@@ -1,5 +1,5 @@
 import { createLogger } from '../utils/logger.js';
-import { getSettings, saveSettings } from '../utils/storage.js';
+import { getSettings, saveSettings, getHistory } from '../utils/storage.js';
 import { speak, stopSpeaking } from '../tts/speak.js';
 import { INTENTS } from '../nlu/intents.js';
 import { extractSlots } from '../nlu/slot-extractor.js';
@@ -17,6 +17,7 @@ const micBtn = document.getElementById('mic-toggle-btn');
 const micBtnLabel = document.getElementById('mic-btn-label');
 const ttsToggle = document.getElementById('tts-toggle');
 const embeddingsToggle = document.getElementById('embeddings-toggle');
+const pttHint = document.getElementById('ptt-hint');
 const manualForm = document.getElementById('manual-cmd-form');
 const manualInput = document.getElementById('manual-cmd-input');
 const statusBadge = document.getElementById('status-badge');
@@ -26,7 +27,9 @@ const confidencePill = document.getElementById('confidence-pill');
 const commandLog = document.getElementById('command-log');
 const clearLogBtn = document.getElementById('clear-log-btn');
 const openOptionsBtn = document.getElementById('open-options-btn');
+const helpBtn = document.getElementById('help-btn');
 const helpCard = document.getElementById('help-card');
+const helpContextHint = document.getElementById('help-context-hint');
 const helpList = document.getElementById('help-list');
 const closeHelpBtn = document.getElementById('close-help-btn');
 const errorBanner = document.getElementById('error-banner');
@@ -35,6 +38,8 @@ let recognition = null;
 let isListening = false;
 let shouldKeepListening = false;
 let cachedSettings = null;
+let networkRetryCount = 0;
+let pttActive = false;
 
 async function refreshSettings() {
   cachedSettings = await getSettings();
@@ -44,6 +49,13 @@ async function refreshSettings() {
   if (embeddingsToggle) {
     embeddingsToggle.checked = Boolean(cachedSettings.embeddingsEnabled);
   }
+  document.body.classList.toggle('high-contrast', Boolean(cachedSettings.highContrast));
+  if (pttHint) {
+    pttHint.innerHTML = cachedSettings.pushToTalk
+      ? 'Hold <kbd>Space</kbd> to talk'
+      : '<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>';
+  }
+  updateButtonUI(isListening);
   return cachedSettings;
 }
 
@@ -78,6 +90,13 @@ function appendLog(text, detail, ok = true) {
   }
 }
 
+async function restoreHistory() {
+  const history = await getHistory();
+  for (const item of history.slice(0, 10).reverse()) {
+    appendLog(item.text, `${item.intent} (${Math.round((item.confidence || 0) * 100)}%)`, Boolean(item.ok));
+  }
+}
+
 function renderTranscript(text, isFinal, confidence) {
   transcriptBox.innerHTML = '';
   const span = document.createElement('span');
@@ -89,20 +108,33 @@ function renderTranscript(text, isFinal, confidence) {
     : '—';
 }
 
-function renderHelp(commands) {
+function renderHelp(commands, contextHint = '') {
   helpList.innerHTML = '';
+  if (helpContextHint) {
+    helpContextHint.textContent = contextHint;
+  }
   for (const cmd of commands || []) {
     const li = document.createElement('li');
-    li.innerHTML = `<code>${cmd.example}</code> — <span>${cmd.description}</span>`;
+    const code = document.createElement('code');
+    code.textContent = cmd.example;
+    const span = document.createElement('span');
+    span.textContent = ` — ${cmd.description}`;
+    li.appendChild(code);
+    li.appendChild(span);
     helpList.appendChild(li);
   }
   helpCard.classList.remove('hidden');
+  helpBtn?.setAttribute('aria-expanded', 'true');
 }
 
 function updateButtonUI(listening) {
   micBtn.classList.toggle('is-listening', listening);
   micBtn.setAttribute('aria-pressed', String(listening));
-  micBtnLabel.textContent = listening ? 'Stop Listening' : 'Start Listening';
+  if (cachedSettings?.pushToTalk) {
+    micBtnLabel.textContent = listening ? 'Release to Stop' : 'Hold to Talk';
+  } else {
+    micBtnLabel.textContent = listening ? 'Stop Listening' : 'Start Listening';
+  }
 }
 
 async function resolveSemanticIfNeeded(text, reply) {
@@ -206,7 +238,7 @@ async function handleTranscript(text, isFinal, confidence = 1) {
     }
 
     if (reply?.showHelp && reply?.commands) {
-      renderHelp(reply.commands);
+      renderHelp(reply.commands, reply.contextHint || '');
     }
 
     if (reply?.textToRead) {
@@ -258,6 +290,7 @@ async function initSpeechRecognition() {
 
   rec.onstart = () => {
     isListening = true;
+    networkRetryCount = 0;
     updateButtonUI(true);
     setStatus('Listening', 'listening');
     showError('');
@@ -288,11 +321,24 @@ async function initSpeechRecognition() {
     log.warn('SpeechRecognition error:', event.error);
     if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
       shouldKeepListening = false;
-      showError('Microphone permission denied. Allow microphone access for VoiceNav in Chrome site settings and try again.');
+      showError('Microphone permission denied. Click the lock/tune icon in Chrome or open chrome://settings/content/microphone to allow VoiceNav.');
       setStatus('Mic Denied', 'error');
     } else if (event.error === 'network') {
-      showError('Speech recognition network error. Retrying when active...');
-      setStatus('Network Error', 'error');
+      networkRetryCount += 1;
+      if (networkRetryCount <= 3 && shouldKeepListening) {
+        const delayMs = 800 * networkRetryCount;
+        showError(`ASR network error. Retrying (${networkRetryCount}/3)...`);
+        setStatus('Retrying', 'error');
+        setTimeout(() => {
+          if (shouldKeepListening && recognition) {
+            try { recognition.start(); } catch {}
+          }
+        }, delayMs);
+      } else {
+        shouldKeepListening = false;
+        showError('Speech recognition network error persisted. Check internet connection or use the manual command box below.');
+        setStatus('Network Error', 'error');
+      }
     } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
       showError(`Speech recognition error: ${event.error}`);
     }
@@ -301,7 +347,7 @@ async function initSpeechRecognition() {
   rec.onend = () => {
     isListening = false;
     updateButtonUI(false);
-    if (shouldKeepListening) {
+    if (shouldKeepListening && networkRetryCount === 0) {
       setTimeout(() => {
         if (shouldKeepListening && recognition) {
           try {
@@ -311,7 +357,7 @@ async function initSpeechRecognition() {
           }
         }
       }, 200);
-    } else {
+    } else if (!shouldKeepListening) {
       setStatus('Idle', 'idle');
       chrome.runtime.sendMessage({ type: 'SET_LISTENING_STATE', listening: false }).catch(() => {});
     }
@@ -346,10 +392,41 @@ function stopListening() {
 }
 
 micBtn.addEventListener('click', () => {
+  if (cachedSettings?.pushToTalk) return;
   if (isListening || shouldKeepListening) {
     stopListening();
   } else {
     startListening();
+  }
+});
+
+// Push-to-Talk via mouse hold on mic button or Spacebar in side panel
+micBtn.addEventListener('mousedown', () => {
+  if (cachedSettings?.pushToTalk && !pttActive) {
+    pttActive = true;
+    startListening();
+  }
+});
+window.addEventListener('mouseup', () => {
+  if (cachedSettings?.pushToTalk && pttActive) {
+    pttActive = false;
+    stopListening();
+  }
+});
+window.addEventListener('keydown', (e) => {
+  if (!cachedSettings?.pushToTalk) return;
+  if (e.code === 'Space' && document.activeElement !== manualInput && !e.repeat) {
+    e.preventDefault();
+    pttActive = true;
+    startListening();
+  }
+});
+window.addEventListener('keyup', (e) => {
+  if (!cachedSettings?.pushToTalk) return;
+  if (e.code === 'Space' && pttActive) {
+    e.preventDefault();
+    pttActive = false;
+    stopListening();
   }
 });
 
@@ -394,8 +471,24 @@ openOptionsBtn?.addEventListener('click', () => {
   }
 });
 
+helpBtn?.addEventListener('click', () => {
+  if (helpCard.classList.contains('hidden')) {
+    renderHelp(INTENTS.map((i) => ({ example: i.examples[0], description: i.description })));
+  } else {
+    helpCard.classList.add('hidden');
+    helpBtn.setAttribute('aria-expanded', 'false');
+  }
+});
+
 closeHelpBtn?.addEventListener('click', () => {
   helpCard.classList.add('hidden');
+  helpBtn?.setAttribute('aria-expanded', 'false');
+});
+
+chrome.storage?.onChanged?.addListener((changes, area) => {
+  if (area === 'local' && changes.voicenav_settings) {
+    refreshSettings();
+  }
 });
 
 chrome.runtime.onMessage.addListener((msg) => {
@@ -409,4 +502,5 @@ chrome.runtime.onMessage.addListener((msg) => {
 });
 
 refreshSettings();
+restoreHistory();
 log.info('Side panel initialized');

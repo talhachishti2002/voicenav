@@ -1,4 +1,4 @@
 model,accuracy,macro_precision,macro_recall,macro_f1,correct,total
-rule_baseline,0.2733,0.7,0.2733,0.3391,41,150
-naive_bayes,0.9733,0.9771,0.9733,0.9731,146,150
-tfidf_centroid,0.9267,0.9391,0.9267,0.9267,139,150
+rule_baseline,0.2963,0.7037,0.2963,0.3603,48,162
+naive_bayes,0.963,0.9674,0.963,0.9621,156,162
+tfidf_centroid,0.9198,0.9353,0.9198,0.9198,149,162

@@ -65,13 +65,19 @@
   function showToast(text, variant = 'info') {
     const el = ensureToastElement();
     const borderColors = {
-      info: 'rgba(59, 130, 246, 0.65)',
-      success: 'rgba(34, 197, 94, 0.75)',
-      error: 'rgba(239, 68, 68, 0.8)',
-      warning: 'rgba(245, 158, 11, 0.8)'
+      info: 'rgba(59, 130, 246, 0.75)',
+      success: 'rgba(34, 197, 94, 0.85)',
+      error: 'rgba(239, 68, 68, 0.9)',
+      warning: 'rgba(245, 158, 11, 0.9)'
+    };
+    const icons = {
+      info: '🎙',
+      success: '✓',
+      error: '✕',
+      warning: '⚠'
     };
     el.style.borderColor = borderColors[variant] || borderColors.info;
-    el.textContent = text;
+    el.textContent = `${icons[variant] || ''} ${text}`.trim();
     el.style.opacity = '1';
     el.style.transform = 'translateY(0)';
 

@@ -1,16 +1,16 @@
 {
-  "evaluatedAt": "2026-12-13T09:28:38.931Z",
-  "trainSize": 400,
-  "testSize": 150,
-  "numClasses": 25,
+  "evaluatedAt": "2026-12-13T09:39:06.973Z",
+  "trainSize": 432,
+  "testSize": 162,
+  "numClasses": 27,
   "models": {
     "rule_baseline": {
-      "accuracy": 0.2733,
-      "correct": 41,
-      "total": 150,
-      "macroPrecision": 0.7,
-      "macroRecall": 0.2733,
-      "macroF1": 0.3391,
+      "accuracy": 0.2963,
+      "correct": 48,
+      "total": 162,
+      "macroPrecision": 0.7037,
+      "macroRecall": 0.2963,
+      "macroF1": 0.3603,
       "perClass": {
         "click": {
           "tp": 5,
@@ -52,6 +52,14 @@
           "recall": 0.1667,
           "f1": 0.2857
         },
+        "go_to_section": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
         "help": {
           "tp": 0,
           "fp": 0,
@@ -126,11 +134,11 @@
         },
         "scroll_down": {
           "tp": 1,
-          "fp": 0,
+          "fp": 1,
           "fn": 5,
-          "precision": 1,
+          "precision": 0.5,
           "recall": 0.1667,
-          "f1": 0.2857
+          "f1": 0.25
         },
         "scroll_top": {
           "tp": 1,
@@ -196,6 +204,14 @@
           "recall": 1,
           "f1": 1
         },
+        "undo": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 5,
+          "precision": 1,
+          "recall": 0.1667,
+          "f1": 0.2857
+        },
         "zoom_in": {
           "tp": 1,
           "fp": 0,
@@ -220,6 +236,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -238,6 +255,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 1
@@ -248,6 +266,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -266,6 +285,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 4
@@ -276,6 +296,7 @@
           "focus": 4,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -294,6 +315,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 1
@@ -304,6 +326,7 @@
           "focus": 0,
           "go_back": 1,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -322,6 +345,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 5
@@ -332,6 +356,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 1,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -350,9 +375,40 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 5
+        },
+        "go_to_section": {
+          "click": 0,
+          "close_tab": 0,
+          "focus": 0,
+          "go_back": 0,
+          "go_forward": 0,
+          "go_to_section": 6,
+          "help": 0,
+          "hide_numbers": 0,
+          "new_tab": 0,
+          "next_tab": 0,
+          "open_url": 0,
+          "prev_tab": 0,
+          "read_page": 0,
+          "reload": 0,
+          "scroll_bottom": 0,
+          "scroll_down": 0,
+          "scroll_top": 0,
+          "scroll_up": 0,
+          "search": 0,
+          "show_numbers": 0,
+          "stop_listening": 0,
+          "stop_reading": 0,
+          "submit": 0,
+          "type_text": 0,
+          "undo": 0,
+          "zoom_in": 0,
+          "zoom_out": 0,
+          "unknown": 0
         },
         "help": {
           "click": 1,
@@ -360,6 +416,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -378,6 +435,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 5
@@ -388,6 +446,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -406,6 +465,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 6
@@ -416,6 +476,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -434,6 +495,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 5
@@ -444,6 +506,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -462,6 +525,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 6
@@ -472,6 +536,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -490,6 +555,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -500,6 +566,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -518,6 +585,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 6
@@ -528,6 +596,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -546,6 +615,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 6
@@ -556,6 +626,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -574,6 +645,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 5
@@ -584,6 +656,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -602,6 +675,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 5
@@ -612,6 +686,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -630,6 +705,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 5
@@ -640,6 +716,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -658,6 +735,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 5
@@ -668,6 +746,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -686,6 +765,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 5
@@ -696,6 +776,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -714,6 +795,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 1
@@ -724,6 +806,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -742,6 +825,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 6
@@ -752,6 +836,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -770,6 +855,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 4
@@ -780,6 +866,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -798,6 +885,7 @@
           "stop_reading": 1,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 5
@@ -808,6 +896,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -826,6 +915,7 @@
           "stop_reading": 0,
           "submit": 1,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 3
@@ -836,6 +926,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -854,9 +945,40 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 6,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
+        },
+        "undo": {
+          "click": 0,
+          "close_tab": 0,
+          "focus": 0,
+          "go_back": 0,
+          "go_forward": 0,
+          "go_to_section": 0,
+          "help": 0,
+          "hide_numbers": 0,
+          "new_tab": 0,
+          "next_tab": 0,
+          "open_url": 0,
+          "prev_tab": 0,
+          "read_page": 0,
+          "reload": 0,
+          "scroll_bottom": 0,
+          "scroll_down": 1,
+          "scroll_top": 0,
+          "scroll_up": 0,
+          "search": 0,
+          "show_numbers": 0,
+          "stop_listening": 0,
+          "stop_reading": 0,
+          "submit": 0,
+          "type_text": 0,
+          "undo": 1,
+          "zoom_in": 0,
+          "zoom_out": 0,
+          "unknown": 4
         },
         "zoom_in": {
           "click": 0,
@@ -864,6 +986,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -882,6 +1005,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 1,
           "zoom_out": 0,
           "unknown": 5
@@ -892,6 +1016,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -910,6 +1035,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 1,
           "unknown": 5
@@ -917,12 +1043,12 @@
       }
     },
     "naive_bayes": {
-      "accuracy": 0.9733,
-      "correct": 146,
-      "total": 150,
-      "macroPrecision": 0.9771,
-      "macroRecall": 0.9733,
-      "macroF1": 0.9731,
+      "accuracy": 0.963,
+      "correct": 156,
+      "total": 162,
+      "macroPrecision": 0.9674,
+      "macroRecall": 0.963,
+      "macroF1": 0.9621,
       "perClass": {
         "click": {
           "tp": 6,
@@ -964,6 +1090,14 @@
           "recall": 1,
           "f1": 1
         },
+        "go_to_section": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
         "help": {
           "tp": 6,
           "fp": 0,
@@ -1038,11 +1172,11 @@
         },
         "scroll_down": {
           "tp": 6,
-          "fp": 0,
+          "fp": 1,
           "fn": 0,
-          "precision": 1,
+          "precision": 0.8571,
           "recall": 1,
-          "f1": 1
+          "f1": 0.9231
         },
         "scroll_top": {
           "tp": 6,
@@ -1053,12 +1187,12 @@
           "f1": 1
         },
         "scroll_up": {
-          "tp": 5,
+          "tp": 4,
           "fp": 0,
-          "fn": 1,
+          "fn": 2,
           "precision": 1,
-          "recall": 0.8333,
-          "f1": 0.9091
+          "recall": 0.6667,
+          "f1": 0.8
         },
         "search": {
           "tp": 6,
@@ -1107,6 +1241,14 @@
           "precision": 1,
           "recall": 0.8333,
           "f1": 0.9091
+        },
+        "undo": {
+          "tp": 5,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.8333,
+          "recall": 0.8333,
+          "f1": 0.8333
         },
         "zoom_in": {
           "tp": 6,
@@ -1132,6 +1274,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1150,6 +1293,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1160,6 +1304,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1178,6 +1323,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1188,6 +1334,7 @@
           "focus": 6,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1206,6 +1353,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1216,6 +1364,7 @@
           "focus": 0,
           "go_back": 6,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1234,6 +1383,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1244,6 +1394,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 6,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1262,6 +1413,37 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
+          "zoom_in": 0,
+          "zoom_out": 0,
+          "unknown": 0
+        },
+        "go_to_section": {
+          "click": 0,
+          "close_tab": 0,
+          "focus": 0,
+          "go_back": 0,
+          "go_forward": 0,
+          "go_to_section": 6,
+          "help": 0,
+          "hide_numbers": 0,
+          "new_tab": 0,
+          "next_tab": 0,
+          "open_url": 0,
+          "prev_tab": 0,
+          "read_page": 0,
+          "reload": 0,
+          "scroll_bottom": 0,
+          "scroll_down": 0,
+          "scroll_top": 0,
+          "scroll_up": 0,
+          "search": 0,
+          "show_numbers": 0,
+          "stop_listening": 0,
+          "stop_reading": 0,
+          "submit": 0,
+          "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1272,6 +1454,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 6,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1290,6 +1473,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1300,6 +1484,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 6,
           "new_tab": 0,
@@ -1318,6 +1503,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1328,6 +1514,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 5,
@@ -1346,6 +1533,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1356,6 +1544,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1374,6 +1563,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1384,6 +1574,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1402,6 +1593,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1412,6 +1604,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1430,6 +1623,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1440,6 +1634,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1458,6 +1653,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1468,6 +1664,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1486,6 +1683,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1496,6 +1694,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1514,6 +1713,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1524,6 +1724,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1542,6 +1743,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1552,6 +1754,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1570,6 +1773,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1580,6 +1784,7 @@
           "focus": 0,
           "go_back": 1,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1591,13 +1796,14 @@
           "scroll_bottom": 0,
           "scroll_down": 0,
           "scroll_top": 0,
-          "scroll_up": 5,
+          "scroll_up": 4,
           "search": 0,
           "show_numbers": 0,
           "stop_listening": 0,
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 1,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1608,6 +1814,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1626,6 +1833,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1636,6 +1844,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1654,6 +1863,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1664,6 +1874,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1682,6 +1893,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1692,6 +1904,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1710,6 +1923,7 @@
           "stop_reading": 5,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1720,6 +1934,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1738,6 +1953,7 @@
           "stop_reading": 0,
           "submit": 6,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1748,6 +1964,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1766,6 +1983,37 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 5,
+          "undo": 0,
+          "zoom_in": 0,
+          "zoom_out": 0,
+          "unknown": 0
+        },
+        "undo": {
+          "click": 0,
+          "close_tab": 0,
+          "focus": 0,
+          "go_back": 0,
+          "go_forward": 0,
+          "go_to_section": 0,
+          "help": 0,
+          "hide_numbers": 0,
+          "new_tab": 0,
+          "next_tab": 0,
+          "open_url": 0,
+          "prev_tab": 0,
+          "read_page": 0,
+          "reload": 0,
+          "scroll_bottom": 0,
+          "scroll_down": 1,
+          "scroll_top": 0,
+          "scroll_up": 0,
+          "search": 0,
+          "show_numbers": 0,
+          "stop_listening": 0,
+          "stop_reading": 0,
+          "submit": 0,
+          "type_text": 0,
+          "undo": 5,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -1776,6 +2024,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1794,6 +2043,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 6,
           "zoom_out": 0,
           "unknown": 0
@@ -1804,6 +2054,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -1822,6 +2073,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 6,
           "unknown": 0
@@ -1829,12 +2081,12 @@
       }
     },
     "tfidf_centroid": {
-      "accuracy": 0.9267,
-      "correct": 139,
-      "total": 150,
-      "macroPrecision": 0.9391,
-      "macroRecall": 0.9267,
-      "macroF1": 0.9267,
+      "accuracy": 0.9198,
+      "correct": 149,
+      "total": 162,
+      "macroPrecision": 0.9353,
+      "macroRecall": 0.9198,
+      "macroF1": 0.9198,
       "perClass": {
         "click": {
           "tp": 5,
@@ -1876,6 +2128,14 @@
           "recall": 0.6667,
           "f1": 0.8
         },
+        "go_to_section": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1
+        },
         "help": {
           "tp": 6,
           "fp": 0,
@@ -1893,12 +2153,12 @@
           "f1": 0.9091
         },
         "new_tab": {
-          "tp": 5,
+          "tp": 4,
           "fp": 0,
-          "fn": 1,
+          "fn": 2,
           "precision": 1,
-          "recall": 0.8333,
-          "f1": 0.9091
+          "recall": 0.6667,
+          "f1": 0.8
         },
         "next_tab": {
           "tp": 6,
@@ -1918,11 +2178,11 @@
         },
         "prev_tab": {
           "tp": 6,
-          "fp": 2,
+          "fp": 3,
           "fn": 0,
-          "precision": 0.75,
+          "precision": 0.6667,
           "recall": 1,
-          "f1": 0.8571
+          "f1": 0.8
         },
         "read_page": {
           "tp": 6,
@@ -1965,12 +2225,12 @@
           "f1": 0.9091
         },
         "scroll_up": {
-          "tp": 6,
+          "tp": 5,
           "fp": 0,
-          "fn": 0,
+          "fn": 1,
           "precision": 1,
-          "recall": 1,
-          "f1": 1
+          "recall": 0.8333,
+          "f1": 0.9091
         },
         "search": {
           "tp": 6,
@@ -2019,6 +2279,14 @@
           "precision": 1,
           "recall": 1,
           "f1": 1
+        },
+        "undo": {
+          "tp": 6,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.8571,
+          "recall": 1,
+          "f1": 0.9231
         },
         "zoom_in": {
           "tp": 6,
@@ -2044,6 +2312,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2062,6 +2331,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2072,6 +2342,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2090,6 +2361,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2100,6 +2372,7 @@
           "focus": 6,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2118,6 +2391,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2128,6 +2402,7 @@
           "focus": 0,
           "go_back": 4,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2146,6 +2421,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2156,6 +2432,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 4,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2174,6 +2451,37 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
+          "zoom_in": 0,
+          "zoom_out": 0,
+          "unknown": 0
+        },
+        "go_to_section": {
+          "click": 0,
+          "close_tab": 0,
+          "focus": 0,
+          "go_back": 0,
+          "go_forward": 0,
+          "go_to_section": 6,
+          "help": 0,
+          "hide_numbers": 0,
+          "new_tab": 0,
+          "next_tab": 0,
+          "open_url": 0,
+          "prev_tab": 0,
+          "read_page": 0,
+          "reload": 0,
+          "scroll_bottom": 0,
+          "scroll_down": 0,
+          "scroll_top": 0,
+          "scroll_up": 0,
+          "search": 0,
+          "show_numbers": 0,
+          "stop_listening": 0,
+          "stop_reading": 0,
+          "submit": 0,
+          "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2184,6 +2492,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 6,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2202,6 +2511,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2212,6 +2522,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 5,
           "new_tab": 0,
@@ -2230,6 +2541,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2240,12 +2552,13 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
-          "new_tab": 5,
+          "new_tab": 4,
           "next_tab": 0,
           "open_url": 0,
-          "prev_tab": 1,
+          "prev_tab": 2,
           "read_page": 0,
           "reload": 0,
           "scroll_bottom": 0,
@@ -2258,6 +2571,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2268,6 +2582,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2286,6 +2601,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2296,6 +2612,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2314,6 +2631,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2324,6 +2642,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2342,6 +2661,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2352,6 +2672,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2370,6 +2691,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2380,6 +2702,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2398,6 +2721,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2408,6 +2732,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2426,6 +2751,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2436,6 +2762,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2454,6 +2781,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2464,6 +2792,7 @@
           "focus": 0,
           "go_back": 1,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2482,6 +2811,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2492,6 +2822,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2503,13 +2834,14 @@
           "scroll_bottom": 0,
           "scroll_down": 0,
           "scroll_top": 0,
-          "scroll_up": 6,
+          "scroll_up": 5,
           "search": 0,
           "show_numbers": 0,
           "stop_listening": 0,
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 1,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2520,6 +2852,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2538,6 +2871,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2548,6 +2882,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2566,6 +2901,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2576,6 +2912,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2594,6 +2931,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2604,6 +2942,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2622,6 +2961,7 @@
           "stop_reading": 5,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2632,6 +2972,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2650,6 +2991,7 @@
           "stop_reading": 0,
           "submit": 6,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2660,6 +3002,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2678,6 +3021,37 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 6,
+          "undo": 0,
+          "zoom_in": 0,
+          "zoom_out": 0,
+          "unknown": 0
+        },
+        "undo": {
+          "click": 0,
+          "close_tab": 0,
+          "focus": 0,
+          "go_back": 0,
+          "go_forward": 0,
+          "go_to_section": 0,
+          "help": 0,
+          "hide_numbers": 0,
+          "new_tab": 0,
+          "next_tab": 0,
+          "open_url": 0,
+          "prev_tab": 0,
+          "read_page": 0,
+          "reload": 0,
+          "scroll_bottom": 0,
+          "scroll_down": 0,
+          "scroll_top": 0,
+          "scroll_up": 0,
+          "search": 0,
+          "show_numbers": 0,
+          "stop_listening": 0,
+          "stop_reading": 0,
+          "submit": 0,
+          "type_text": 0,
+          "undo": 6,
           "zoom_in": 0,
           "zoom_out": 0,
           "unknown": 0
@@ -2688,6 +3062,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2706,6 +3081,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 6,
           "zoom_out": 0,
           "unknown": 0
@@ -2716,6 +3092,7 @@
           "focus": 0,
           "go_back": 0,
           "go_forward": 0,
+          "go_to_section": 0,
           "help": 0,
           "hide_numbers": 0,
           "new_tab": 0,
@@ -2734,6 +3111,7 @@
           "stop_reading": 0,
           "submit": 0,
           "type_text": 0,
+          "undo": 0,
           "zoom_in": 0,
           "zoom_out": 6,
           "unknown": 0
@@ -3287,6 +3665,31 @@
         "text": "select username input",
         "actual": "focus",
         "predicted": "click"
+      },
+      {
+        "text": "undo last change",
+        "actual": "undo",
+        "predicted": "unknown"
+      },
+      {
+        "text": "revert that scroll",
+        "actual": "undo",
+        "predicted": "unknown"
+      },
+      {
+        "text": "undo scroll down",
+        "actual": "undo",
+        "predicted": "scroll_down"
+      },
+      {
+        "text": "undo my scroll",
+        "actual": "undo",
+        "predicted": "unknown"
+      },
+      {
+        "text": "revert last navigation",
+        "actual": "undo",
+        "predicted": "unknown"
       }
     ],
     "naive_bayes": [
@@ -3294,6 +3697,11 @@
         "text": "bring page up",
         "actual": "scroll_up",
         "predicted": "go_back"
+      },
+      {
+        "text": "upward scroll",
+        "actual": "scroll_up",
+        "predicted": "undo"
       },
       {
         "text": "one more tab",
@@ -3309,9 +3717,19 @@
         "text": "mute voice",
         "actual": "stop_reading",
         "predicted": "stop_listening"
+      },
+      {
+        "text": "undo scroll down",
+        "actual": "undo",
+        "predicted": "scroll_down"
       }
     ],
     "tfidf_centroid": [
+      {
+        "text": "upward scroll",
+        "actual": "scroll_up",
+        "predicted": "undo"
+      },
       {
         "text": "jump back to start of page",
         "actual": "scroll_top",
@@ -3341,6 +3759,11 @@
         "text": "take me to next page in history",
         "actual": "go_forward",
         "predicted": "next_tab"
+      },
+      {
+        "text": "nu tab",
+        "actual": "new_tab",
+        "predicted": "prev_tab"
       },
       {
         "text": "one more tab",

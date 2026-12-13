@@ -159,6 +159,12 @@ export const INTENTS = [
     description: 'Scroll smoothly to a named page section or heading.',
     slots: ['target'],
     examples: ['go to the reviews section', 'jump to pricing', 'scroll to FAQ']
+  },
+  {
+    name: 'undo',
+    description: 'Undo the last scroll or page navigation action.',
+    slots: [],
+    examples: ['undo', 'undo last scroll', 'undo navigation']
   }
 ];
 

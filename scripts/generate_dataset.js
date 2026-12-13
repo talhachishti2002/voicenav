@@ -157,6 +157,18 @@ const TRAIN_DATA = {
     'select search bar', 'put cursor in email', 'focus comment field', 'focus name box',
     'highlight input field', 'move cursor to search', 'focus phone input', 'focus address field',
     'focus the text box', 'activate search box', 'go to password field', 'focus zip code'
+  ],
+  go_to_section: [
+    'go to the reviews section', 'jump to pricing', 'scroll to FAQ', 'skip to features section',
+    'go to comments section', 'jump to specifications', 'scroll to contact section', 'skip to footer section',
+    'go to the overview section', 'jump to documentation', 'scroll to testimonials', 'skip to details section',
+    'go to the support section', 'jump to installation', 'scroll to summary section', 'skip to examples section'
+  ],
+  undo: [
+    'undo', 'undo last scroll', 'undo navigation', 'undo that', 'revert last action',
+    'undo my last move', 'cancel last scroll', 'take back that scroll', 'undo scroll',
+    'go back to previous scroll', 'revert scroll', 'undo previous action', 'undo last step',
+    'restore previous scroll', 'undo page jump', 'undo that scroll'
   ]
 };
 
@@ -261,6 +273,14 @@ const TEST_DATA = {
   focus: [
     'focus on search box', 'focus on email input', 'put focus on password field',
     'focus billing address', 'focus query box', 'select username input'
+  ],
+  go_to_section: [
+    'jump to the reviews section', 'skip to pricing section', 'go to troubleshooting section',
+    'scroll to the changelog section', 'jump to the footer section', 'skip to overview'
+  ],
+  undo: [
+    'undo last change', 'revert that scroll', 'undo scroll down',
+    'undo my scroll', 'revert last navigation', 'undo please'
   ]
 };
 

@@ -1598,5 +1598,133 @@
   {
     "text": "focus zip code",
     "intent": "focus"
+  },
+  {
+    "text": "go to the reviews section",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "jump to pricing",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "scroll to FAQ",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "skip to features section",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "go to comments section",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "jump to specifications",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "scroll to contact section",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "skip to footer section",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "go to the overview section",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "jump to documentation",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "scroll to testimonials",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "skip to details section",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "go to the support section",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "jump to installation",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "scroll to summary section",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "skip to examples section",
+    "intent": "go_to_section"
+  },
+  {
+    "text": "undo",
+    "intent": "undo"
+  },
+  {
+    "text": "undo last scroll",
+    "intent": "undo"
+  },
+  {
+    "text": "undo navigation",
+    "intent": "undo"
+  },
+  {
+    "text": "undo that",
+    "intent": "undo"
+  },
+  {
+    "text": "revert last action",
+    "intent": "undo"
+  },
+  {
+    "text": "undo my last move",
+    "intent": "undo"
+  },
+  {
+    "text": "cancel last scroll",
+    "intent": "undo"
+  },
+  {
+    "text": "take back that scroll",
+    "intent": "undo"
+  },
+  {
+    "text": "undo scroll",
+    "intent": "undo"
+  },
+  {
+    "text": "go back to previous scroll",
+    "intent": "undo"
+  },
+  {
+    "text": "revert scroll",
+    "intent": "undo"
+  },
+  {
+    "text": "undo previous action",
+    "intent": "undo"
+  },
+  {
+    "text": "undo last step",
+    "intent": "undo"
+  },
+  {
+    "text": "restore previous scroll",
+    "intent": "undo"
+  },
+  {
+    "text": "undo page jump",
+    "intent": "undo"
+  },
+  {
+    "text": "undo that scroll",
+    "intent": "undo"
   }
 ]

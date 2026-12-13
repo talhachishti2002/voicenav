@@ -3,9 +3,12 @@
  * Ordered from most specific patterns to general patterns to avoid collisions.
  */
 
+import { mapUrduCommand } from './urdu-mapper.js';
+
 export function normalizeUtterance(text) {
   if (!text || typeof text !== 'string') return '';
-  return text
+  const mapped = mapUrduCommand(text);
+  return mapped
     .toLowerCase()
     .trim()
     .replace(/[?!.,;]+$/g, '')
@@ -129,6 +132,13 @@ const RULE_TABLE = [
     patterns: [
       { re: /^zoom\s+out(?:\s+.*)?$/, score: 0.96 },
       { re: /^(?:decrease\s+zoom|make\s+(?:text|page|font)\s+smaller|shrink\s+page)$/, score: 0.88 }
+    ]
+  },
+  // Undo
+  {
+    intent: 'undo',
+    patterns: [
+      { re: /^(?:undo|undo\s+(?:that|last|last\s+scroll|last\s+action|navigation)|revert)$/, score: 0.96 }
     ]
   },
   // Help
