@@ -1,4 +1,4 @@
-import { scanDOM, getElementById, getCachedDescriptors } from './dom-scanner.js';
+import { scanDOM, scanSections, getElementById, getCachedDescriptors } from './dom-scanner.js';
 import { showNumbers, hideNumbers, getOverlayElementId, isOverlayVisible } from './highlighter.js';
 import { rankElementsHybrid } from '../matching/tfidf.js';
 
@@ -194,6 +194,33 @@ export function executePageAction(command, options = {}) {
     }
 
     case 'click': {
+      // 0. If caller already resolved a specific element ID (e.g. via semantic embeddings or LLM)
+      if (command.resolvedElementId != null) {
+        if (!getCachedDescriptors().length) scanDOM(document);
+        const el = getElementById(command.resolvedElementId);
+        if (!el) {
+          return { ok: false, spoken: 'Resolved element not found', error: 'Resolved element not found' };
+        }
+        const label = getElementLabel(el);
+        if (!confirmed && isDestructiveAction(label)) {
+          return {
+            ok: false,
+            needsConfirmation: true,
+            pendingCommand: command,
+            spoken: `Warning: "${label.slice(0, 40)}" looks destructive. Say confirm or cancel.`,
+            error: `Confirmation required for "${label.slice(0, 40)}"`
+          };
+        }
+        hideNumbers();
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.click();
+        return {
+          ok: true,
+          spoken: `Clicked ${slots.target || label.slice(0, 30)}`,
+          ack: `Clicked "${label.slice(0, 50)}"`
+        };
+      }
+
       // 1. Click by overlay badge number or explicit numeric ID
       if (slots.number != null && (!slots.target || /^(?:number|item|#)?\s*\d+$/.test(slots.target))) {
         if (!getCachedDescriptors().length) {
@@ -282,6 +309,17 @@ export function executePageAction(command, options = {}) {
     }
 
     case 'focus': {
+      if (command.resolvedElementId != null) {
+        if (!getCachedDescriptors().length) scanDOM(document);
+        const el = getElementById(command.resolvedElementId);
+        if (!el) {
+          return { ok: false, spoken: 'Resolved field not found', error: 'Resolved field not found' };
+        }
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.focus();
+        const label = getElementLabel(el);
+        return { ok: true, spoken: `Focused ${label || slots.target}`, ack: `Focused "${label.slice(0, 40)}"` };
+      }
       const descriptors = scanDOM(document);
       const inputDescriptors = descriptors.filter((d) =>
         ['input', 'textarea', 'select'].includes(d.tag) || d.role === 'searchbox'
@@ -404,6 +442,42 @@ export function executePageAction(command, options = {}) {
         form.submit();
       }
       return { ok: true, spoken: 'Submitted form', ack: 'Form submitted' };
+    }
+
+    case 'go_to_section': {
+      const sections = scanSections(document);
+      if (!sections.length) {
+        return { ok: false, spoken: 'No sections found on this page', error: 'No sections found' };
+      }
+      let targetSection = null;
+      if (command.resolvedSectionId != null) {
+        targetSection = sections.find((s) => s.id === command.resolvedSectionId) || null;
+      }
+      if (!targetSection && slots.target) {
+        const asDescriptors = sections.map((s) => ({
+          id: s.id,
+          text: s.text,
+          searchableText: s.text.toLowerCase(),
+          inViewport: true
+        }));
+        const ranked = rankElementsHybrid(slots.target, asDescriptors, { topK: 1 });
+        if (ranked[0]?.score >= 0.25) {
+          targetSection = sections.find((s) => s.id === ranked[0].descriptor.id) || null;
+        }
+      }
+      if (!targetSection) {
+        return {
+          ok: false,
+          spoken: `I could not find the ${slots.target || ''} section`,
+          error: `No section matched "${slots.target || ''}"`
+        };
+      }
+      targetSection.element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return {
+        ok: true,
+        spoken: `Jumped to ${targetSection.text.slice(0, 40)}`,
+        ack: `Scrolled to section "${targetSection.text.slice(0, 50)}"`
+      };
     }
 
     case 'read_page': {

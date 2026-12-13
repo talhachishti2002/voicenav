@@ -1,12 +1,22 @@
 import { createLogger } from '../utils/logger.js';
 import { getSettings, saveSettings } from '../utils/storage.js';
 import { speak, stopSpeaking } from '../tts/speak.js';
+import { INTENTS } from '../nlu/intents.js';
+import { extractSlots } from '../nlu/slot-extractor.js';
+import { rankElementsHybrid } from '../matching/tfidf.js';
+import {
+  initEmbeddings,
+  computeSemanticElementScores,
+  classifyIntentSemantic,
+  rankSectionsSemantic
+} from '../matching/embeddings.js';
 
 const log = createLogger('SidePanel');
 
 const micBtn = document.getElementById('mic-toggle-btn');
 const micBtnLabel = document.getElementById('mic-btn-label');
 const ttsToggle = document.getElementById('tts-toggle');
+const embeddingsToggle = document.getElementById('embeddings-toggle');
 const manualForm = document.getElementById('manual-cmd-form');
 const manualInput = document.getElementById('manual-cmd-input');
 const statusBadge = document.getElementById('status-badge');
@@ -29,6 +39,9 @@ async function refreshSettings() {
   cachedSettings = await getSettings();
   if (ttsToggle) {
     ttsToggle.checked = Boolean(cachedSettings.ttsEnabled);
+  }
+  if (embeddingsToggle) {
+    embeddingsToggle.checked = Boolean(cachedSettings.embeddingsEnabled);
   }
   return cachedSettings;
 }
@@ -91,12 +104,76 @@ function updateButtonUI(listening) {
   micBtnLabel.textContent = listening ? 'Stop Listening' : 'Start Listening';
 }
 
+async function resolveSemanticIfNeeded(text, reply) {
+  let currentReply = reply;
+
+  if (currentReply?.needsSemanticIntent) {
+    setStatus('Embedding...', 'listening');
+    const semIntent = await classifyIntentSemantic(text, INTENTS);
+    if (semIntent.intent !== 'unknown' && semIntent.confidence >= 0.40) {
+      const slots = extractSlots(text, semIntent.intent);
+      currentReply = await chrome.runtime.sendMessage({
+        type: 'EXECUTE_RESOLVED_COMMAND',
+        text,
+        classification: semIntent,
+        slots
+      });
+    } else {
+      currentReply = {
+        ok: false,
+        intent: 'unknown',
+        confidence: semIntent.confidence,
+        source: 'semantic',
+        error: `Did not understand: "${text}"`,
+        spoken: "Sorry, I didn't understand that command."
+      };
+    }
+    setStatus(isListening ? 'Listening' : 'Idle', isListening ? 'listening' : 'idle');
+  }
+
+  if (currentReply?.needsSemanticMatching) {
+    setStatus('Matching...', 'listening');
+    const { command, descriptors, sections, pageKey, cacheVersion } = currentReply;
+    const targetQuery = command?.slots?.target || text;
+
+    if (command.intent === 'go_to_section') {
+      const rankedSections = await rankSectionsSemantic(targetQuery, sections || []);
+      const bestSec = rankedSections[0];
+      currentReply = await chrome.runtime.sendMessage({
+        type: 'EXECUTE_RESOLVED_COMMAND',
+        text,
+        classification: { intent: command.intent, confidence: command.confidence, source: `${currentReply.source}+semantic` },
+        slots: command.slots,
+        resolvedSectionId: bestSec && bestSec.score >= 0.25 ? bestSec.section.id : null
+      });
+    } else {
+      const semanticScores = await computeSemanticElementScores(targetQuery, descriptors || [], pageKey, cacheVersion);
+      const ranked = rankElementsHybrid(targetQuery, descriptors || [], {
+        semanticScores,
+        semanticWeight: 0.55,
+        topK: 3
+      });
+      const best = ranked[0];
+      currentReply = await chrome.runtime.sendMessage({
+        type: 'EXECUTE_RESOLVED_COMMAND',
+        text,
+        classification: { intent: command.intent, confidence: command.confidence, source: `${currentReply.source}+semantic` },
+        slots: command.slots,
+        resolvedElementId: best && best.score >= 0.28 ? best.descriptor.id : undefined
+      });
+    }
+    setStatus(isListening ? 'Listening' : 'Idle', isListening ? 'listening' : 'idle');
+  }
+
+  return currentReply;
+}
+
 async function handleTranscript(text, isFinal, confidence = 1) {
   renderTranscript(text, isFinal, confidence);
   const settings = cachedSettings || await refreshSettings();
 
   try {
-    const reply = await chrome.runtime.sendMessage({
+    let reply = await chrome.runtime.sendMessage({
       type: 'VOICE_TRANSCRIPT',
       text,
       isFinal,
@@ -105,6 +182,10 @@ async function handleTranscript(text, isFinal, confidence = 1) {
     });
 
     if (!isFinal) return;
+
+    if (settings.embeddingsEnabled && (reply?.needsSemanticIntent || reply?.needsSemanticMatching)) {
+      reply = await resolveSemanticIfNeeded(text, reply);
+    }
 
     if (reply?.intent) {
       intentMeta.textContent = `Intent: ${reply.intent} (${Math.round((reply.confidence || 0) * 100)}%, ${reply.source || 'nlu'})`;
@@ -269,6 +350,24 @@ micBtn.addEventListener('click', () => {
 ttsToggle?.addEventListener('change', async () => {
   cachedSettings = await saveSettings({ ttsEnabled: ttsToggle.checked });
   if (!ttsToggle.checked) stopSpeaking();
+});
+
+embeddingsToggle?.addEventListener('change', async () => {
+  const enabled = embeddingsToggle.checked;
+  cachedSettings = await saveSettings({ embeddingsEnabled: enabled });
+  if (enabled) {
+    setStatus('Loading AI...', 'listening');
+    try {
+      await initEmbeddings();
+      appendLog('Semantic AI ready', 'Loaded Xenova/all-MiniLM-L6-v2 (quantized)', true);
+      setStatus(isListening ? 'Listening' : 'Idle', isListening ? 'listening' : 'idle');
+    } catch (err) {
+      showError(`Failed to load embeddings model: ${err.message}`);
+      embeddingsToggle.checked = false;
+      cachedSettings = await saveSettings({ embeddingsEnabled: false });
+      setStatus('Error', 'error');
+    }
+  }
 });
 
 manualForm?.addEventListener('submit', async (e) => {

@@ -18,3 +18,8 @@ This document records design and implementation choices made during the developm
 - **Decision:** Combine four lexical/phonetic signals using configurable weights: `exact: 0.30`, `fuzzy: 0.30` (Jaro-Winkler + Levenshtein + token overlap), `phonetic: 0.15` (normalized American Soundex), and `tfidf: 0.25` (TF-IDF cosine similarity).
 - **Rationale:** Pure exact matching fails on minor ASR errors (`"sine up"`, `"setings"`), while pure fuzzy matching misses multi-word `aria-label` descriptions where TF-IDF excels. Soundex catches homophone errors from Web Speech API.
 
+## 5. In-Browser Semantic Embeddings (Transformers.js + ONNX WASM)
+- **Decision:** Run `Xenova/all-MiniLM-L6-v2` (quantized) inside the extension's side panel window (`src/sidepanel/sidepanel.js`) using prebuilt ESM/WASM artifacts in `src/vendor/` (generated via `scripts/prepare_vendor.js`), guarded by an opt-in `embeddingsEnabled` toggle and `'wasm-unsafe-eval'` in `manifest.json`.
+- **Rationale:** MV3 service workers restrict `URL.createObjectURL` and worker threads needed by ONNX Runtime Web, and MV3 forbids remote script execution. Hosting the local ESM bundle and WASM in the side panel satisfies MV3 CSP while keeping zero required build step for unpacked loading.
+
+

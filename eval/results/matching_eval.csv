@@ -1,0 +1,6 @@
+method,top1_accuracy,top3_accuracy,top1_count,top3_count,total
+exact_only,0.3214,0.3214,18,18,56
+fuzzy,0.625,0.6964,35,39,56
+tfidf,0.5536,0.5536,31,31,56
+hybrid,0.6429,0.7143,36,40,56
+hybrid_embeddings,0.8214,0.9286,46,52,56

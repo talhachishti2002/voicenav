@@ -245,6 +245,16 @@ async function processCommandTranscript(text) {
   const slots = extractSlots(text, classification.intent);
 
   if (classification.intent === 'unknown' || classification.confidence < 0.45) {
+    if (settings.embeddingsEnabled) {
+      return {
+        ok: false,
+        needsSemanticIntent: true,
+        text,
+        intent: classification.intent,
+        confidence: classification.confidence,
+        source: classification.source
+      };
+    }
     return {
       ok: false,
       intent: 'unknown',
@@ -256,6 +266,10 @@ async function processCommandTranscript(text) {
     };
   }
 
+  return dispatchClassifiedCommand(text, classification, slots, settings);
+}
+
+async function dispatchClassifiedCommand(text, classification, slots, settings, preResolved = {}) {
   // Handle browser/UI-level intents first.
   const browserRes = await executeBrowserIntent(classification.intent, slots);
   if (browserRes) {
@@ -275,18 +289,57 @@ async function processCommandTranscript(text) {
     };
   }
 
-  // Forward page-level intents to the active tab content script.
   const command = {
     intent: classification.intent,
     slots,
     transcript: text,
-    confidence: classification.confidence
+    confidence: classification.confidence,
+    ...preResolved
   };
+
+  // If semantic embeddings are enabled and element/section isn't resolved yet,
+  // scan the DOM and let sidepanel compute MiniLM semantic scores in WASM.
+  const needsSemanticTarget =
+    settings.embeddingsEnabled &&
+    !preResolved.skipSemantic &&
+    ['click', 'focus', 'go_to_section'].includes(classification.intent) &&
+    !(classification.intent === 'click' && slots.number != null);
+
+  if (needsSemanticTarget) {
+    const scanRes = await sendToActiveTab({ type: 'SCAN_DOM' });
+    if (!scanRes.ok) {
+      return {
+        ok: false,
+        restricted: scanRes.restricted,
+        intent: classification.intent,
+        confidence: classification.confidence,
+        slots,
+        source: classification.source,
+        error: scanRes.error,
+        spoken: scanRes.restricted ? 'Cannot run on this browser page' : 'Unable to reach this page'
+      };
+    }
+    if (scanRes.response?.ok) {
+      return {
+        ok: true,
+        needsSemanticMatching: true,
+        command,
+        descriptors: scanRes.response.descriptors,
+        sections: scanRes.response.sections,
+        cacheVersion: scanRes.response.cacheVersion,
+        pageKey: scanRes.url || `tab-${scanRes.tabId}`,
+        intent: classification.intent,
+        confidence: classification.confidence,
+        slots,
+        source: classification.source
+      };
+    }
+  }
 
   const tabResult = await sendToActiveTab({
     type: 'EXECUTE_ACTION',
     command,
-    options: { scrollRatio: settings.scrollRatio }
+    options: { scrollRatio: settings.scrollRatio, overlayColor: settings.overlayColor }
   });
 
   if (!tabResult.ok) {
@@ -360,6 +413,20 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         }
 
         const result = await processCommandTranscript(text);
+        sendResponse(result);
+        break;
+      }
+
+      case 'EXECUTE_RESOLVED_COMMAND': {
+        const settings = await getSettings();
+        const { text, classification, slots, resolvedElementId, resolvedSectionId } = message;
+        const result = await dispatchClassifiedCommand(
+          text || classification?.intent || '',
+          classification || { intent: message.command?.intent, confidence: 1, source: 'semantic' },
+          slots || message.command?.slots || {},
+          settings,
+          { resolvedElementId, resolvedSectionId, skipSemantic: true }
+        );
         sendResponse(result);
         break;
       }

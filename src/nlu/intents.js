@@ -153,6 +153,12 @@ export const INTENTS = [
     description: 'Focus an input field or named control without clicking a link.',
     slots: ['target'],
     examples: ['focus search box', 'focus email field', 'go to search bar']
+  },
+  {
+    name: 'go_to_section',
+    description: 'Scroll smoothly to a named page section or heading.',
+    slots: ['target'],
+    examples: ['go to the reviews section', 'jump to pricing', 'scroll to FAQ']
   }
 ];
 

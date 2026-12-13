@@ -180,6 +180,14 @@ const RULE_TABLE = [
       { re: /^(?:type|enter|write|input|dictate)\s+(.+)$/, score: 0.91 }
     ]
   },
+  // Section navigation
+  {
+    intent: 'go_to_section',
+    patterns: [
+      { re: /^(?:go\s+to|jump\s+to|scroll\s+to|skip\s+to)\s+(?:the\s+)?(.+?)\s+section$/, score: 0.95 },
+      { re: /^(?:jump\s+to|skip\s+to)\s+(?:the\s+)?(.+)$/, score: 0.86 }
+    ]
+  },
   // Open URL (detect domain/URL cues before generic click)
   {
     intent: 'open_url',

@@ -1,0 +1,441 @@
+{
+  "evaluatedAt": "2026-12-13T09:31:41.241Z",
+  "embeddingsAvailable": true,
+  "total": 56,
+  "summary": [
+    {
+      "method": "exact_only",
+      "top1Accuracy": 0.3214,
+      "top3Accuracy": 0.3214,
+      "top1Count": 18,
+      "top3Count": 18,
+      "total": 56
+    },
+    {
+      "method": "fuzzy",
+      "top1Accuracy": 0.625,
+      "top3Accuracy": 0.6964,
+      "top1Count": 35,
+      "top3Count": 39,
+      "total": 56
+    },
+    {
+      "method": "tfidf",
+      "top1Accuracy": 0.5536,
+      "top3Accuracy": 0.5536,
+      "top1Count": 31,
+      "top3Count": 31,
+      "total": 56
+    },
+    {
+      "method": "hybrid",
+      "top1Accuracy": 0.6429,
+      "top3Accuracy": 0.7143,
+      "top1Count": 36,
+      "top3Count": 40,
+      "total": 56
+    },
+    {
+      "method": "hybrid_embeddings",
+      "top1Accuracy": 0.8214,
+      "top3Accuracy": 0.9286,
+      "top1Count": 46,
+      "top3Count": 52,
+      "total": 56
+    }
+  ],
+  "cases": [
+    {
+      "snapshot": "ecommerce.html",
+      "command": "sign in",
+      "expected": "Sign in",
+      "hybridTop1": "Sign in",
+      "embedTop1": "Sign in"
+    },
+    {
+      "snapshot": "ecommerce.html",
+      "command": "sine in",
+      "expected": "Sign in",
+      "hybridTop1": "Sign in",
+      "embedTop1": "Sign in"
+    },
+    {
+      "snapshot": "ecommerce.html",
+      "command": "create account",
+      "expected": "Create account",
+      "hybridTop1": "Create account",
+      "embedTop1": "Create account"
+    },
+    {
+      "snapshot": "ecommerce.html",
+      "command": "open my cart",
+      "expected": "Shopping bag",
+      "hybridTop1": "Track My Parcel",
+      "embedTop1": "Proceed to Checkout"
+    },
+    {
+      "snapshot": "ecommerce.html",
+      "command": "view basket",
+      "expected": "Shopping bag",
+      "hybridTop1": "Add to Bag",
+      "embedTop1": "Track My Parcel"
+    },
+    {
+      "snapshot": "ecommerce.html",
+      "command": "favorites list",
+      "expected": "Saved wishlist items",
+      "hybridTop1": "Customer Support",
+      "embedTop1": "Search store"
+    },
+    {
+      "snapshot": "ecommerce.html",
+      "command": "add to bag",
+      "expected": "Add to Bag",
+      "hybridTop1": "Add to Bag",
+      "embedTop1": "Add to Bag"
+    },
+    {
+      "snapshot": "ecommerce.html",
+      "command": "compare specs",
+      "expected": "Compare product specifications",
+      "hybridTop1": "Compare",
+      "embedTop1": "Compare"
+    },
+    {
+      "snapshot": "ecommerce.html",
+      "command": "write a review",
+      "expected": "Submit Feedback",
+      "hybridTop1": "Add to Bag",
+      "embedTop1": "Submit Feedback"
+    },
+    {
+      "snapshot": "ecommerce.html",
+      "command": "pay for order",
+      "expected": "Proceed to Checkout",
+      "hybridTop1": "Track My Parcel",
+      "embedTop1": "Buy Now"
+    },
+    {
+      "snapshot": "ecommerce.html",
+      "command": "cheqout",
+      "expected": "Proceed to Checkout",
+      "hybridTop1": "Proceed to Checkout",
+      "embedTop1": "Proceed to Checkout"
+    },
+    {
+      "snapshot": "ecommerce.html",
+      "command": "running shoes",
+      "expected": "Running Shoes",
+      "hybridTop1": "Running Shoes",
+      "embedTop1": "Running Shoes"
+    },
+    {
+      "snapshot": "ecommerce.html",
+      "command": "check delivery status",
+      "expected": "Track My Parcel",
+      "hybridTop1": "Proceed to Checkout",
+      "embedTop1": "Proceed to Checkout"
+    },
+    {
+      "snapshot": "ecommerce.html",
+      "command": "refund policy",
+      "expected": "Return and Refund Policy",
+      "hybridTop1": "Return and Refund Policy",
+      "embedTop1": "Return and Refund Policy"
+    },
+    {
+      "snapshot": "ecommerce.html",
+      "command": "help desk",
+      "expected": "Customer Support",
+      "hybridTop1": "Running Shoes",
+      "embedTop1": "Customer Support"
+    },
+    {
+      "snapshot": "ecommerce.html",
+      "command": "search store",
+      "expected": "Search store",
+      "hybridTop1": "Search store",
+      "embedTop1": "Search store"
+    },
+    {
+      "snapshot": "docs_portal.html",
+      "command": "toggle dark theme",
+      "expected": "Toggle dark theme",
+      "hybridTop1": "Theme",
+      "embedTop1": "Theme"
+    },
+    {
+      "snapshot": "docs_portal.html",
+      "command": "switch to night mode",
+      "expected": "Toggle dark theme",
+      "hybridTop1": "Authentication Guide",
+      "embedTop1": "Theme"
+    },
+    {
+      "snapshot": "docs_portal.html",
+      "command": "source code repository",
+      "expected": "Open source code repository",
+      "hybridTop1": "GitHub",
+      "embedTop1": "GitHub"
+    },
+    {
+      "snapshot": "docs_portal.html",
+      "command": "getting started",
+      "expected": "Getting Started",
+      "hybridTop1": "Getting Started",
+      "embedTop1": "Getting Started"
+    },
+    {
+      "snapshot": "docs_portal.html",
+      "command": "api reference",
+      "expected": "API Reference",
+      "hybridTop1": "API Reference",
+      "embedTop1": "API Reference"
+    },
+    {
+      "snapshot": "docs_portal.html",
+      "command": "api docs",
+      "expected": "API Reference",
+      "hybridTop1": "API Reference",
+      "embedTop1": "API Reference"
+    },
+    {
+      "snapshot": "docs_portal.html",
+      "command": "login setup guide",
+      "expected": "Authentication Guide",
+      "hybridTop1": "Authentication Guide",
+      "embedTop1": "Authentication Guide"
+    },
+    {
+      "snapshot": "docs_portal.html",
+      "command": "download sdk",
+      "expected": "Download SDK",
+      "hybridTop1": "Download SDK",
+      "embedTop1": "Download SDK"
+    },
+    {
+      "snapshot": "docs_portal.html",
+      "command": "whats new changelog",
+      "expected": "Release Notes",
+      "hybridTop1": "Release Notes",
+      "embedTop1": "Release Notes"
+    },
+    {
+      "snapshot": "docs_portal.html",
+      "command": "copy command",
+      "expected": "Copy Install Command",
+      "hybridTop1": "Copy Install Command",
+      "embedTop1": "Copy Install Command"
+    },
+    {
+      "snapshot": "docs_portal.html",
+      "command": "code examples",
+      "expected": "Sample Projects",
+      "hybridTop1": "GitHub",
+      "embedTop1": "Sample Projects"
+    },
+    {
+      "snapshot": "docs_portal.html",
+      "command": "file an issue",
+      "expected": "Report a Bug",
+      "hybridTop1": "Report a Bug",
+      "embedTop1": "Report a Bug"
+    },
+    {
+      "snapshot": "docs_portal.html",
+      "command": "ask the community",
+      "expected": "Community Discussions",
+      "hybridTop1": "Community Discussions",
+      "embedTop1": "Community Discussions"
+    },
+    {
+      "snapshot": "docs_portal.html",
+      "command": "documntation search",
+      "expected": "Documentation search",
+      "hybridTop1": "Documentation search",
+      "embedTop1": "Documentation search"
+    },
+    {
+      "snapshot": "news_site.html",
+      "command": "become a member",
+      "expected": "Become a Member",
+      "hybridTop1": "Become a Member",
+      "embedTop1": "Become a Member"
+    },
+    {
+      "snapshot": "news_site.html",
+      "command": "subscribe",
+      "expected": "Become a Member",
+      "hybridTop1": "Become a Member",
+      "embedTop1": "Share"
+    },
+    {
+      "snapshot": "news_site.html",
+      "command": "member login",
+      "expected": "Member Login",
+      "hybridTop1": "Member Login",
+      "embedTop1": "Member Login"
+    },
+    {
+      "snapshot": "news_site.html",
+      "command": "international news",
+      "expected": "World Affairs",
+      "hybridTop1": "News search",
+      "embedTop1": "News search"
+    },
+    {
+      "snapshot": "news_site.html",
+      "command": "artificial intelligence section",
+      "expected": "Technology & AI",
+      "hybridTop1": "News search",
+      "embedTop1": "Technology & AI"
+    },
+    {
+      "snapshot": "news_site.html",
+      "command": "stock market",
+      "expected": "Markets & Finance",
+      "hybridTop1": "Markets & Finance",
+      "embedTop1": "Markets & Finance"
+    },
+    {
+      "snapshot": "news_site.html",
+      "command": "climate change",
+      "expected": "Environment",
+      "hybridTop1": "Reader Comments",
+      "embedTop1": "Environment"
+    },
+    {
+      "snapshot": "news_site.html",
+      "command": "watch live stream",
+      "expected": "Watch Live Broadcast",
+      "hybridTop1": "Watch Live Broadcast",
+      "embedTop1": "Watch Live Broadcast"
+    },
+    {
+      "snapshot": "news_site.html",
+      "command": "listen to podcast",
+      "expected": "Audio Briefings",
+      "hybridTop1": "Watch Live Broadcast",
+      "embedTop1": "Watch Live Broadcast"
+    },
+    {
+      "snapshot": "news_site.html",
+      "command": "save for later",
+      "expected": "Bookmark this story",
+      "hybridTop1": "Save",
+      "embedTop1": "Save"
+    },
+    {
+      "snapshot": "news_site.html",
+      "command": "send to friend",
+      "expected": "Share article link",
+      "hybridTop1": "News search",
+      "embedTop1": "Share"
+    },
+    {
+      "snapshot": "news_site.html",
+      "command": "discussion comments",
+      "expected": "Reader Comments",
+      "hybridTop1": "Reader Comments",
+      "embedTop1": "Reader Comments"
+    },
+    {
+      "snapshot": "news_site.html",
+      "command": "newsletter signup",
+      "expected": "Daily Email Digest",
+      "hybridTop1": "News search",
+      "embedTop1": "Daily Email Digest"
+    },
+    {
+      "snapshot": "saas_dashboard.html",
+      "command": "compose new message",
+      "expected": "Compose New Message",
+      "hybridTop1": "Compose New Message",
+      "embedTop1": "Compose New Message"
+    },
+    {
+      "snapshot": "saas_dashboard.html",
+      "command": "write an email",
+      "expected": "Compose New Message",
+      "hybridTop1": "Sign out",
+      "embedTop1": "Incoming Mail"
+    },
+    {
+      "snapshot": "saas_dashboard.html",
+      "command": "notifications",
+      "expected": "View unread alerts",
+      "hybridTop1": "Invoices and Subscription",
+      "embedTop1": "Alerts"
+    },
+    {
+      "snapshot": "saas_dashboard.html",
+      "command": "profile menu",
+      "expected": "User profile menu",
+      "hybridTop1": "Account",
+      "embedTop1": "Account"
+    },
+    {
+      "snapshot": "saas_dashboard.html",
+      "command": "log out",
+      "expected": "Sign out",
+      "hybridTop1": "Sign out",
+      "embedTop1": "Sign out"
+    },
+    {
+      "snapshot": "saas_dashboard.html",
+      "command": "inbox",
+      "expected": "Incoming Mail",
+      "hybridTop1": "Invoices and Subscription",
+      "embedTop1": "Incoming Mail"
+    },
+    {
+      "snapshot": "saas_dashboard.html",
+      "command": "sent items",
+      "expected": "Sent Messages",
+      "hybridTop1": "Sent Messages",
+      "embedTop1": "Sent Messages"
+    },
+    {
+      "snapshot": "saas_dashboard.html",
+      "command": "manage coworkers",
+      "expected": "Team Directory",
+      "hybridTop1": "Compose New Message",
+      "embedTop1": "Invite Colleague"
+    },
+    {
+      "snapshot": "saas_dashboard.html",
+      "command": "payment and billing",
+      "expected": "Invoices and Subscription",
+      "hybridTop1": "Invoices and Subscription",
+      "embedTop1": "Invoices and Subscription"
+    },
+    {
+      "snapshot": "saas_dashboard.html",
+      "command": "developer tokens",
+      "expected": "API Access Keys",
+      "hybridTop1": "Workspace Preferences",
+      "embedTop1": "API Access Keys"
+    },
+    {
+      "snapshot": "saas_dashboard.html",
+      "command": "preferences",
+      "expected": "Workspace Preferences",
+      "hybridTop1": "Workspace Preferences",
+      "embedTop1": "Workspace Preferences"
+    },
+    {
+      "snapshot": "saas_dashboard.html",
+      "command": "download spreadsheet",
+      "expected": "Export Spreadsheet CSV",
+      "hybridTop1": "Export Spreadsheet CSV",
+      "embedTop1": "Export Spreadsheet CSV"
+    },
+    {
+      "snapshot": "saas_dashboard.html",
+      "command": "support desk",
+      "expected": "Help Desk",
+      "hybridTop1": "Help Desk",
+      "embedTop1": "Help Desk"
+    }
+  ]
+}

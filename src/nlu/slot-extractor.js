@@ -104,6 +104,12 @@ export function extractSlots(transcript, intent) {
       slots.direction = 'out';
       break;
 
+    case 'go_to_section': {
+      const m = norm.match(/^(?:go\s+to|jump\s+to|scroll\s+to|skip\s+to)\s+(?:the\s+)?(.+)$/);
+      slots.target = (m ? m[1] : norm).replace(/\s+section$/i, '').trim() || null;
+      break;
+    }
+
     case 'open_url': {
       const m = norm.match(/^(?:go\s+to|open|opn|visit|navigate\s+to|browse\s+to|load|take\s+me\s+to)\s+(.+)$/);
       const rawSite = m ? m[1] : norm;
