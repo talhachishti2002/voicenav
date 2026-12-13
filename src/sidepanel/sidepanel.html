@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoiceNav</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <main class="vn-app" aria-label="VoiceNav Control Panel">
+    <header class="vn-header">
+      <div class="vn-brand">
+        <img src="../../assets/icons/icon32.png" alt="VoiceNav icon" class="vn-logo" />
+        <div>
+          <h1>VoiceNav</h1>
+          <p class="vn-subtitle">AI Voice Web Navigation</p>
+        </div>
+      </div>
+      <span id="status-badge" class="vn-badge vn-badge-idle" role="status" aria-live="polite">Idle</span>
+    </header>
+
+    <section class="vn-mic-section" aria-label="Voice Capture Controls">
+      <button id="mic-toggle-btn" class="vn-mic-btn" type="button" aria-pressed="false">
+        <span class="vn-mic-dot" aria-hidden="true"></span>
+        <span id="mic-btn-label">Start Listening</span>
+      </button>
+      <p class="vn-hint">Shortcut: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd></p>
+    </section>
+
+    <section class="vn-card" aria-label="Live Transcript">
+      <div class="vn-card-header">
+        <h2>Live Transcript</h2>
+        <span id="confidence-pill" class="vn-pill">—</span>
+      </div>
+      <div id="transcript-box" class="vn-transcript" aria-live="polite">
+        <span class="vn-placeholder">Press Start Listening and speak a command...</span>
+      </div>
+    </section>
+
+    <section class="vn-card" aria-label="Page Connection">
+      <div class="vn-card-header">
+        <h2>Execution Log</h2>
+        <button id="clear-log-btn" class="vn-link-btn" type="button">Clear</button>
+      </div>
+      <ul id="command-log" class="vn-log" aria-live="polite"></ul>
+    </section>
+
+    <section id="error-banner" class="vn-error hidden" role="alert"></section>
+  </main>
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Architectural Decisions
+
+This document records design and implementation choices made during the development of VoiceNav.
+
+## 1. Speech Recognition in the Side Panel (`chrome.sidePanel`)
+- **Decision:** Run `SpeechRecognition` (`webkitSpeechRecognition`) inside `src/sidepanel/sidepanel.js` rather than inside a content script.
+- **Rationale:** Content scripts run in the host page's origin, causing repeated per-site microphone permission prompts and failures on sites with restrictive permissions policies. Running recognition in the extension's side panel requests microphone permission once for the `chrome-extension://` origin and persists across tab switches.
+
+## 2. ES Modules in Content Scripts
+- **Decision:** Keep `src/content/content.js` as a classic script entry point that dynamically imports ES modules (`dom-scanner.js`, `highlighter.js`, `actions.js`) exposed via `web_accessible_resources` in `manifest.json`.
+- **Rationale:** Chrome MV3 content scripts do not natively support `"type": "module"` in `manifest.json`, while side panel, options, service worker, and Node.js unit tests all use standard ES modules. Dynamic `import(chrome.runtime.getURL(...))` keeps a single codebase with zero build step required for core features.
+
+## 3. Non-Persistent Service Worker State
+- **Decision:** Store runtime state (listening status, command history, settings) in `chrome.storage.session` and `chrome.storage.local` rather than in-memory globals.
+- **Rationale:** MV3 service workers terminate when idle; storing state in Chrome storage ensures continuity across worker restarts.

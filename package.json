@@ -1,0 +1,22 @@
+{
+  "name": "voicenav",
+  "version": "1.0.0",
+  "description": "AI Voice Web-Navigation Chrome Extension (Manifest V3) with rule-based, ML, and semantic embedding NLU.",
+  "type": "module",
+  "main": "src/background/service-worker.js",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "eval:intents": "node eval/eval_intents.js",
+    "eval:matching": "node eval/eval_matching.js",
+    "package": "node scripts/package.js"
+  },
+  "keywords": [
+    "chrome-extension",
+    "voice-control",
+    "accessibility",
+    "speech-recognition",
+    "nlp",
+    "manifest-v3"
+  ],
+  "license": "MIT"
+}
