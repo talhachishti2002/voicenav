@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Login Test Page</title></head>
+<body>
+  <h1>Account Portal</h1>
+  <form id="login-form">
+    <label for="email">Email Address</label>
+    <input id="email" name="email" type="email" placeholder="you@example.com" />
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" placeholder="Password" />
+    <button id="signin-btn" type="submit">Sign In</button>
+  </form>
+  <button id="delete-account-btn" type="button">Delete Account</button>
+  <p id="status-msg">Waiting</p>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      document.getElementById('status-msg').textContent = 'Signed in: ' + email;
+    });
+    document.getElementById('delete-account-btn').addEventListener('click', () => {
+      document.getElementById('status-msg').textContent = 'Account deleted';
+    });
+  </script>
+</body>
+</html>

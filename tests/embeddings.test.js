@@ -3,7 +3,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { cosineSimilarity, clearEmbeddingCaches, invalidatePageCache } from '../src/matching/embeddings.js';
+import {
+  cosineSimilarity,
+  clearEmbeddingCaches,
+  invalidatePageCache,
+  embedText,
+  embedBatch,
+  computeSemanticElementScores,
+  classifyIntentSemantic,
+  rankSectionsSemantic
+} from '../src/matching/embeddings.js';
+import { INTENTS } from '../src/nlu/intents.js';
 import { classifyRule } from '../src/nlu/rule-classifier.js';
 import { extractSlots } from '../src/nlu/slot-extractor.js';
 
@@ -43,4 +53,35 @@ test('matching_eval.json demonstrates progressive improvement with embeddings', 
       'Expected hybrid_embeddings to beat hybrid on Top-1 accuracy'
     );
   }
+});
+
+test('MiniLM embeddings match semantic elements, intents, and page sections', async () => {
+  clearEmbeddingCaches();
+  const v = await embedText('open my cart');
+  assert.ok(v && v.length === 384);
+
+  const batch = await embedBatch(['open my cart', 'shopping bag', '']);
+  assert.equal(batch[0].length, 384);
+  assert.equal(batch[2], null);
+
+  const descriptors = [
+    { id: 1, text: '', ariaLabel: 'Shopping bag', searchableText: 'shopping bag' },
+    { id: 2, text: 'Privacy Policy', ariaLabel: '', searchableText: 'privacy policy' }
+  ];
+  const scores = await computeSemanticElementScores('open my cart', descriptors, 'test-page', 1);
+  assert.ok(scores.get(1) > scores.get(2), 'Expected "open my cart" to score Shopping bag higher');
+
+  // Repeat call hits page cache
+  const scoresCached = await computeSemanticElementScores('open my cart', descriptors, 'test-page', 1);
+  assert.equal(scoresCached.get(1), scores.get(1));
+
+  const semIntent = await classifyIntentSemantic('make the text larger', INTENTS);
+  assert.equal(semIntent.intent, 'zoom_in');
+
+  const sections = [
+    { id: 1, text: 'Customer Reviews and Ratings' },
+    { id: 2, text: 'Technical Specifications' }
+  ];
+  const secRanked = await rankSectionsSemantic('reviews', sections);
+  assert.equal(secRanked[0].section.id, 1);
 });

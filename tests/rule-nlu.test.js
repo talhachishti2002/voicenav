@@ -77,6 +77,17 @@ test('slot extractor extracts target, text, url, number, and direction', () => {
 
   const scrollSlots = extractSlots('scroll down', 'scroll_down');
   assert.equal(scrollSlots.direction, 'down');
+  assert.equal(extractSlots('scroll up', 'scroll_up').direction, 'up');
+  assert.equal(extractSlots('scroll to top', 'scroll_top').direction, 'top');
+  assert.equal(extractSlots('scroll to bottom', 'scroll_bottom').direction, 'bottom');
+  assert.equal(extractSlots('go back', 'go_back').direction, 'back');
+  assert.equal(extractSlots('go forward', 'go_forward').direction, 'forward');
+  assert.equal(extractSlots('next tab', 'next_tab').direction, 'next');
+  assert.equal(extractSlots('previous tab', 'prev_tab').direction, 'prev');
+  assert.equal(extractSlots('zoom in', 'zoom_in').direction, 'in');
+  assert.equal(extractSlots('zoom out', 'zoom_out').direction, 'out');
+  assert.equal(extractSlots('click the third link', 'click').number, 3);
+  assert.equal(extractSlots('focus email box', 'focus').target, 'email');
 });
 
 test('destructive safety check flags dangerous actions and spares safe ones', () => {

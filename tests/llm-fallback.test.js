@@ -37,8 +37,8 @@ test('validateActionPlan rejects invalid schemas, hallucinated IDs, and javascri
   assert.throws(() => validateActionPlan({ actions: [{ type: 'open_url', url: 'javascript:alert(1)' }] }, MOCK_DESCRIPTORS));
 });
 
-test('planWithLLM handles Gemini response and timeout errors gracefully', async () => {
-  const mockFetchOk = async () => ({
+test('planWithLLM handles Gemini, OpenAI, API errors, and timeouts gracefully', async () => {
+  const mockGeminiOk = async () => ({
     ok: true,
     json: async () => ({
       candidates: [{
@@ -52,10 +52,50 @@ test('planWithLLM handles Gemini response and timeout errors gracefully', async 
   const res = await planWithLLM('search for shoes and click search', MOCK_DESCRIPTORS, {
     provider: 'gemini',
     apiKey: 'fake-key-for-test',
-    fetchImpl: mockFetchOk
+    fetchImpl: mockGeminiOk
   });
   assert.equal(res.ok, true);
   assert.equal(res.plan.actions.length, 2);
+
+  const mockOpenAiOk = async () => ({
+    ok: true,
+    json: async () => ({
+      choices: [{
+        message: {
+          content: '{"actions":[{"type":"scroll","direction":"down"},{"type":"open_url","url":"https://example.com"}]}'
+        }
+      }]
+    })
+  });
+  const openaiRes = await planWithLLM('scroll down and open example.com', MOCK_DESCRIPTORS, {
+    provider: 'openai',
+    apiKey: 'fake-key',
+    fetchImpl: mockOpenAiOk
+  });
+  assert.equal(openaiRes.ok, true);
+  assert.equal(openaiRes.plan.actions[0].direction, 'down');
+
+  const mockHttpErr = async () => ({ ok: false, status: 429 });
+  const errRes = await planWithLLM('test', MOCK_DESCRIPTORS, {
+    provider: 'gemini',
+    apiKey: 'fake-key',
+    fetchImpl: mockHttpErr
+  });
+  assert.equal(errRes.ok, false);
+
+  const mockAbort = async () => {
+    const err = new Error('Aborted');
+    err.name = 'AbortError';
+    throw err;
+  };
+  const timeoutRes = await planWithLLM('test', MOCK_DESCRIPTORS, {
+    provider: 'openai',
+    apiKey: 'fake-key',
+    timeoutMs: 50,
+    fetchImpl: mockAbort
+  });
+  assert.equal(timeoutRes.ok, false);
+  assert.ok(timeoutRes.error.includes('timed out'));
 
   // Missing key returns failure without throwing
   const noKey = await planWithLLM('test', MOCK_DESCRIPTORS, { apiKey: '' }).catch((e) => ({ ok: false, error: e.message }));

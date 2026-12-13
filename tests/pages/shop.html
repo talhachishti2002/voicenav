@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shop Test Page</title>
+  <style>section { min-height: 700px; padding: 20px; border-bottom: 1px solid #ddd; }</style>
+</head>
+<body>
+  <header>
+    <form id="search-form">
+      <input id="search-box" type="search" name="q" placeholder="Search products..." aria-label="Search products" />
+      <button type="submit">Search</button>
+    </form>
+    <button id="bag-btn" type="button" aria-label="Shopping bag">Bag (0)</button>
+  </header>
+  <main>
+    <section id="hero">
+      <h1>Running Store</h1>
+      <p id="shop-status">Ready</p>
+      <a href="#item1" onclick="document.getElementById('shop-status').textContent='Opened Air Runner'; return false;">Air Runner Shoes</a>
+      <a href="#item2" onclick="document.getElementById('shop-status').textContent='Opened Trail Pro'; return false;">Trail Pro Sneakers</a>
+    </section>
+    <section id="reviews-section">
+      <h2>Customer Reviews</h2>
+      <p>4.9 / 5 average rating</p>
+    </section>
+  </main>
+  <script>
+    document.getElementById('search-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = document.getElementById('search-box').value;
+      document.getElementById('shop-status').textContent = 'Searched: ' + q;
+    });
+    document.getElementById('bag-btn').addEventListener('click', () => {
+      document.getElementById('shop-status').textContent = 'Bag opened';
+    });
+  </script>
+</body>
+</html>

@@ -39,14 +39,18 @@ test('Naive Bayes and TF-IDF Centroid models train and outperform rule baseline 
   const testSet = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'commands_test.json'), 'utf8'));
   const exported = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'model.json'), 'utf8'));
 
+  // Train fresh models directly in unit test to verify training pipelines
+  const freshNb = trainNaiveBayes(train, { alpha: 0.3, includeCharTrigrams: true });
+  const freshCentroid = trainTfIdfCentroid(train, { includeCharTrigrams: true });
+
   let ruleCorrect = 0;
   let nbCorrect = 0;
   let centroidCorrect = 0;
 
   for (const row of testSet) {
     if (classifyRule(row.text).intent === row.intent) ruleCorrect++;
-    if (predictNaiveBayes(row.text, exported.naiveBayes).intent === row.intent) nbCorrect++;
-    if (predictTfIdfCentroid(row.text, exported.centroid).intent === row.intent) centroidCorrect++;
+    if (predictNaiveBayes(row.text, freshNb).intent === row.intent) nbCorrect++;
+    if (predictTfIdfCentroid(row.text, freshCentroid).intent === row.intent) centroidCorrect++;
   }
 
   const ruleAcc = ruleCorrect / testSet.length;
@@ -57,8 +61,13 @@ test('Naive Bayes and TF-IDF Centroid models train and outperform rule baseline 
   assert.ok(centroidAcc > ruleAcc, `Expected Centroid (${centroidAcc}) > Rule (${ruleAcc})`);
   assert.ok(nbAcc >= 0.85, `Expected NB accuracy >= 0.85, got ${nbAcc}`);
 
-  // Also test classifyML wrapper
-  const res = classifyML('take me down', exported);
-  assert.equal(res.intent, 'scroll_down');
-  assert.ok(res.confidence > 0.5);
+  // Also test classifyML wrapper for both backends and empty inputs
+  const resNb = classifyML('take me down', exported, 'naive_bayes');
+  assert.equal(resNb.intent, 'scroll_down');
+  assert.ok(resNb.confidence > 0.5);
+
+  const resCentroid = classifyML('take me down', exported, 'tfidf_centroid');
+  assert.equal(resCentroid.intent, 'scroll_down');
+  assert.equal(classifyML('', exported).intent, 'unknown');
+  assert.equal(classifyML('scroll down', null).intent, 'unknown');
 });

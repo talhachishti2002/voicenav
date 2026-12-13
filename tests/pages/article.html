@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Article Test Page</title>
+  <style>body { height: 2600px; font-family: sans-serif; padding: 20px; }</style>
+</head>
+<body>
+  <article>
+    <h1>Voice Navigation Research</h1>
+    <p>Modern browsers enable accessible hands-free interaction via local AI.</p>
+    <button id="read-more-1" type="button" onclick="document.getElementById('article-status').textContent='Clicked Read More'">Read More</button>
+    <a id="ref-link" href="#references" onclick="document.getElementById('article-status').textContent='Clicked References'; return false;">References</a>
+    <p id="article-status">Idle</p>
+  </article>
+  <section id="references" style="margin-top: 1400px;">
+    <h2>References</h2>
+    <p>Web Speech API &amp; Transformers.js</p>
+  </section>
+</body>
+</html>
