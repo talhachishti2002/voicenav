@@ -1,10 +1,43 @@
 import { createLogger } from '../utils/logger.js';
 import { getSessionState, setSessionState, getSettings, appendHistory } from '../utils/storage.js';
 import { classifyRule, normalizeUtterance } from '../nlu/rule-classifier.js';
+import { classifyML } from '../nlu/ml-classifier.js';
 import { extractSlots } from '../nlu/slot-extractor.js';
 import { INTENTS } from '../nlu/intents.js';
 
 const log = createLogger('SW');
+let mlModelPromise = null;
+
+async function loadMLModel() {
+  if (!mlModelPromise) {
+    mlModelPromise = fetch(chrome.runtime.getURL('data/model.json'))
+      .then((res) => (res.ok ? res.json() : null))
+      .catch((err) => {
+        log.warn('Could not load model.json, using rule fallback:', err.message);
+        return null;
+      });
+  }
+  return mlModelPromise;
+}
+
+/**
+ * Primary NLU pipeline: ML classifier -> Rule classifier fallback.
+ */
+export async function classifyUtterance(text) {
+  const model = await loadMLModel();
+  if (model) {
+    const mlRes = classifyML(text, model, 'naive_bayes');
+    if (mlRes.intent !== 'unknown' && mlRes.confidence >= 0.45) {
+      return mlRes;
+    }
+    const ruleRes = classifyRule(text);
+    if (ruleRes.intent !== 'unknown' && ruleRes.confidence >= 0.5) {
+      return ruleRes;
+    }
+    return mlRes.confidence >= ruleRes.confidence ? mlRes : ruleRes;
+  }
+  return classifyRule(text);
+}
 
 const RESTRICTED_PREFIXES = [
   'chrome://',
@@ -208,10 +241,10 @@ async function processCommandTranscript(text) {
     }
   }
 
-  const classification = classifyRule(text);
+  const classification = await classifyUtterance(text);
   const slots = extractSlots(text, classification.intent);
 
-  if (classification.intent === 'unknown' || classification.confidence < 0.5) {
+  if (classification.intent === 'unknown' || classification.confidence < 0.45) {
     return {
       ok: false,
       intent: 'unknown',

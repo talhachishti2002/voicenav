@@ -105,39 +105,39 @@ export function extractSlots(transcript, intent) {
       break;
 
     case 'open_url': {
-      const m = norm.match(/^(?:go\s+to|open|visit|navigate\s+to|browse\s+to|load)\s+(.+)$/);
+      const m = norm.match(/^(?:go\s+to|open|opn|visit|navigate\s+to|browse\s+to|load|take\s+me\s+to)\s+(.+)$/);
       const rawSite = m ? m[1] : norm;
       slots.url = normalizeUrlSlot(rawSite);
       break;
     }
 
     case 'search': {
-      const m = norm.match(/^(?:search|look\s+up|find|google)\s+(?:for\s+)?(.+)$/);
+      const m = norm.match(/^(?:search|serch|look\s+up|find|google)\s+(?:for\s+)?(.+)$/);
       slots.text = m ? m[1].trim() : norm;
       break;
     }
 
     case 'type_text': {
       // Handle "type <text> into/in <target>"
-      const intoMatch = norm.match(/^(?:type|enter|write|input|dictate)\s+(.+?)\s+(?:into|in)\s+(?:the\s+)?(.+)$/);
+      const intoMatch = norm.match(/^(?:type|tyep|enter|write|input|dictate)\s+(.+?)\s+(?:into|in)\s+(?:the\s+)?(.+)$/);
       if (intoMatch) {
         slots.text = intoMatch[1].trim();
         slots.target = intoMatch[2].trim();
       } else {
-        const m = norm.match(/^(?:type|enter|write|input|dictate)\s+(.+)$/);
+        const m = norm.match(/^(?:type|tyep|enter|write|input|dictate)\s+(.+)$/);
         slots.text = m ? m[1].trim() : norm;
       }
       break;
     }
 
     case 'focus': {
-      const m = norm.match(/^focus\s+(?:on\s+)?(?:the\s+)?(.+)$/);
+      const m = norm.match(/^(?:focus|focuz|select|highlight|put\s+(?:focus|cursor)\s+on)\s+(?:on\s+)?(?:the\s+)?(.+)$/);
       slots.target = (m ? m[1] : norm).replace(/\s+(?:field|box|input)$/i, '').trim() || null;
       break;
     }
 
     case 'click': {
-      const m = norm.match(/^(?:click|tap|press|select|choose|hit|activate|open)\s+(?:on\s+)?(?:the\s+)?(.+)$/);
+      const m = norm.match(/^(?:click|clik|tap|press|select|choose|hit|activate|open)\s+(?:on\s+)?(?:the\s+)?(.+)$/);
       let target = (m ? m[1] : norm)
         .replace(/\s+(?:button|link|icon|tab|item|element)$/i, '')
         .trim();

@@ -53,7 +53,9 @@
       "resources": [
         "src/content/*.js",
         "src/matching/*.js",
-        "src/utils/*.js"
+        "src/nlu/*.js",
+        "src/utils/*.js",
+        "data/*.json"
       ],
       "matches": ["<all_urls>"]
     }

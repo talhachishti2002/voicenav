@@ -1,0 +1,602 @@
+[
+  {
+    "text": "scrol down",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "scroll down slightly",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "bring page down",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "scroll downward",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "move screen down",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "downward scroll",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "scrol up",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "scroll up slightly",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "bring page up",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "scroll upward",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "move screen up",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "upward scroll",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "go straight to top",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "all the way to top",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "scroll top now",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "jump back to start of page",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "up to the top",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "topmost part",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "go straight to bottom",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "all the way to end",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "scroll bottom now",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "jump down to footer",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "down to the bottom",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "very bottom of page",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "bak page",
+    "intent": "go_back"
+  },
+  {
+    "text": "return back",
+    "intent": "go_back"
+  },
+  {
+    "text": "step backward",
+    "intent": "go_back"
+  },
+  {
+    "text": "go back one step",
+    "intent": "go_back"
+  },
+  {
+    "text": "take me to previous page",
+    "intent": "go_back"
+  },
+  {
+    "text": "back please",
+    "intent": "go_back"
+  },
+  {
+    "text": "forwrd page",
+    "intent": "go_forward"
+  },
+  {
+    "text": "step ahead",
+    "intent": "go_forward"
+  },
+  {
+    "text": "go forward one step",
+    "intent": "go_forward"
+  },
+  {
+    "text": "advance one page",
+    "intent": "go_forward"
+  },
+  {
+    "text": "take me to next page in history",
+    "intent": "go_forward"
+  },
+  {
+    "text": "forward please",
+    "intent": "go_forward"
+  },
+  {
+    "text": "re load page",
+    "intent": "reload"
+  },
+  {
+    "text": "refresh screen",
+    "intent": "reload"
+  },
+  {
+    "text": "reload tab again",
+    "intent": "reload"
+  },
+  {
+    "text": "freshen this page",
+    "intent": "reload"
+  },
+  {
+    "text": "do refresh",
+    "intent": "reload"
+  },
+  {
+    "text": "reload now",
+    "intent": "reload"
+  },
+  {
+    "text": "open brand new tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "start fresh tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "nu tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "add a new tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "create blank tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "one more tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "klose tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "shut this tab now",
+    "intent": "close_tab"
+  },
+  {
+    "text": "close active browser tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "remove current tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "exit current tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "close tab please",
+    "intent": "close_tab"
+  },
+  {
+    "text": "switch to tab on right",
+    "intent": "next_tab"
+  },
+  {
+    "text": "move one tab right",
+    "intent": "next_tab"
+  },
+  {
+    "text": "nex tab",
+    "intent": "next_tab"
+  },
+  {
+    "text": "go right tab",
+    "intent": "next_tab"
+  },
+  {
+    "text": "jump next tab",
+    "intent": "next_tab"
+  },
+  {
+    "text": "tab to the right",
+    "intent": "next_tab"
+  },
+  {
+    "text": "switch to tab on left",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "move one tab left",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "previus tab",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "go left tab",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "jump prev tab",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "tab to the left",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "go to cnn.com",
+    "intent": "open_url"
+  },
+  {
+    "text": "open hackernews.org",
+    "intent": "open_url"
+  },
+  {
+    "text": "visit mozilla.org",
+    "intent": "open_url"
+  },
+  {
+    "text": "navigate to docs.python.org",
+    "intent": "open_url"
+  },
+  {
+    "text": "browse to yahoo.com",
+    "intent": "open_url"
+  },
+  {
+    "text": "load spotify.com",
+    "intent": "open_url"
+  },
+  {
+    "text": "clik register",
+    "intent": "click"
+  },
+  {
+    "text": "tap sign out",
+    "intent": "click"
+  },
+  {
+    "text": "press number 8",
+    "intent": "click"
+  },
+  {
+    "text": "click the pricing button",
+    "intent": "click"
+  },
+  {
+    "text": "choose read more",
+    "intent": "click"
+  },
+  {
+    "text": "click download",
+    "intent": "click"
+  },
+  {
+    "text": "type machine learning",
+    "intent": "type_text"
+  },
+  {
+    "text": "enter alice@example.com",
+    "intent": "type_text"
+  },
+  {
+    "text": "write hello there",
+    "intent": "type_text"
+  },
+  {
+    "text": "type blue sneakers into search",
+    "intent": "type_text"
+  },
+  {
+    "text": "dictate project report",
+    "intent": "type_text"
+  },
+  {
+    "text": "input my city",
+    "intent": "type_text"
+  },
+  {
+    "text": "serch for running shoes",
+    "intent": "search"
+  },
+  {
+    "text": "find mechanical keyboards",
+    "intent": "search"
+  },
+  {
+    "text": "look up neural networks",
+    "intent": "search"
+  },
+  {
+    "text": "google weather forecast",
+    "intent": "search"
+  },
+  {
+    "text": "search for headphones",
+    "intent": "search"
+  },
+  {
+    "text": "find javascript docs",
+    "intent": "search"
+  },
+  {
+    "text": "submt form",
+    "intent": "submit"
+  },
+  {
+    "text": "press enter key",
+    "intent": "submit"
+  },
+  {
+    "text": "send the form now",
+    "intent": "submit"
+  },
+  {
+    "text": "submit my request",
+    "intent": "submit"
+  },
+  {
+    "text": "hit enter button",
+    "intent": "submit"
+  },
+  {
+    "text": "submit now",
+    "intent": "submit"
+  },
+  {
+    "text": "reed page aloud",
+    "intent": "read_page"
+  },
+  {
+    "text": "read whole article",
+    "intent": "read_page"
+  },
+  {
+    "text": "speak this page to me",
+    "intent": "read_page"
+  },
+  {
+    "text": "start reading aloud",
+    "intent": "read_page"
+  },
+  {
+    "text": "narrate article",
+    "intent": "read_page"
+  },
+  {
+    "text": "read text on page",
+    "intent": "read_page"
+  },
+  {
+    "text": "stop reedng",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "quiet now",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "mute voice",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "stop the speech",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "silence reading",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "pause tts",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "zom in",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "make view larger",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "increase text size",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "zoom in closer",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "bigger page please",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "enlarge text",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "zom out",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "make view smaller",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "decrease text size",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "zoom out more",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "smaller page please",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "shrink text",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "halp",
+    "intent": "help"
+  },
+  {
+    "text": "show available commands",
+    "intent": "help"
+  },
+  {
+    "text": "list what i can say",
+    "intent": "help"
+  },
+  {
+    "text": "open command guide",
+    "intent": "help"
+  },
+  {
+    "text": "need help",
+    "intent": "help"
+  },
+  {
+    "text": "what commands are there",
+    "intent": "help"
+  },
+  {
+    "text": "stop listning",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "turn microphone off now",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "pause mic",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "disable voice",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "stop voice listening",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "mic sleep",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "show numbrs",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "display click labels",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "number every button",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "put badges on links",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "turn numbers on",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "show badge numbers",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "hide numbrs",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "clear click labels",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "remove all badges",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "turn numbers off",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "hide badge numbers",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "clear number hints",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "focus on search box",
+    "intent": "focus"
+  },
+  {
+    "text": "focus on email input",
+    "intent": "focus"
+  },
+  {
+    "text": "put focus on password field",
+    "intent": "focus"
+  },
+  {
+    "text": "focus billing address",
+    "intent": "focus"
+  },
+  {
+    "text": "focus query box",
+    "intent": "focus"
+  },
+  {
+    "text": "select username input",
+    "intent": "focus"
+  }
+]

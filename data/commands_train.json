@@ -1,0 +1,1602 @@
+[
+  {
+    "text": "scroll down",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "page down",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "go down",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "scroll down a bit",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "take me down",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "go lower",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "move down the page",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "scroll further down",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "slide down",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "keep scrolling down",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "scroll down more",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "down a little",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "next screen down",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "advance down the page",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "pan down",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "head further down",
+    "intent": "scroll_down"
+  },
+  {
+    "text": "scroll up",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "page up",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "go up",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "scroll up a bit",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "take me up",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "go higher",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "move up the page",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "scroll further up",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "slide up",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "keep scrolling up",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "scroll up more",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "up a little",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "previous screen up",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "pan up",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "head higher",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "climb back up",
+    "intent": "scroll_up"
+  },
+  {
+    "text": "scroll to top",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "go to top",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "back to top",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "top of page",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "jump to the top",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "scroll all the way up",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "take me to the very top",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "return to top",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "page top",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "to the top please",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "beginning of page",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "start of the page",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "scroll to beginning",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "go to the very top",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "top of the screen",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "jump up to top",
+    "intent": "scroll_top"
+  },
+  {
+    "text": "scroll to bottom",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "go to bottom",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "bottom of page",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "scroll to the end",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "jump to bottom",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "scroll all the way down",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "take me to the very bottom",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "go to footer",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "page bottom",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "to the bottom please",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "end of page",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "end of the article",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "scroll to footer",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "go to the very end",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "bottom of the screen",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "all the way down",
+    "intent": "scroll_bottom"
+  },
+  {
+    "text": "go back",
+    "intent": "go_back"
+  },
+  {
+    "text": "previous page",
+    "intent": "go_back"
+  },
+  {
+    "text": "back",
+    "intent": "go_back"
+  },
+  {
+    "text": "navigate back",
+    "intent": "go_back"
+  },
+  {
+    "text": "step back",
+    "intent": "go_back"
+  },
+  {
+    "text": "take me back",
+    "intent": "go_back"
+  },
+  {
+    "text": "return to previous page",
+    "intent": "go_back"
+  },
+  {
+    "text": "back one page",
+    "intent": "go_back"
+  },
+  {
+    "text": "history back",
+    "intent": "go_back"
+  },
+  {
+    "text": "go back a page",
+    "intent": "go_back"
+  },
+  {
+    "text": "head back",
+    "intent": "go_back"
+  },
+  {
+    "text": "backwards",
+    "intent": "go_back"
+  },
+  {
+    "text": "last page visited",
+    "intent": "go_back"
+  },
+  {
+    "text": "move back",
+    "intent": "go_back"
+  },
+  {
+    "text": "bring me back",
+    "intent": "go_back"
+  },
+  {
+    "text": "browser back",
+    "intent": "go_back"
+  },
+  {
+    "text": "go forward",
+    "intent": "go_forward"
+  },
+  {
+    "text": "next page",
+    "intent": "go_forward"
+  },
+  {
+    "text": "forward",
+    "intent": "go_forward"
+  },
+  {
+    "text": "navigate forward",
+    "intent": "go_forward"
+  },
+  {
+    "text": "step forward",
+    "intent": "go_forward"
+  },
+  {
+    "text": "take me forward",
+    "intent": "go_forward"
+  },
+  {
+    "text": "return to next page",
+    "intent": "go_forward"
+  },
+  {
+    "text": "forward one page",
+    "intent": "go_forward"
+  },
+  {
+    "text": "history forward",
+    "intent": "go_forward"
+  },
+  {
+    "text": "go forward a page",
+    "intent": "go_forward"
+  },
+  {
+    "text": "head forward",
+    "intent": "go_forward"
+  },
+  {
+    "text": "advance forward",
+    "intent": "go_forward"
+  },
+  {
+    "text": "move forward",
+    "intent": "go_forward"
+  },
+  {
+    "text": "browser forward",
+    "intent": "go_forward"
+  },
+  {
+    "text": "go ahead a page",
+    "intent": "go_forward"
+  },
+  {
+    "text": "forward again",
+    "intent": "go_forward"
+  },
+  {
+    "text": "reload",
+    "intent": "reload"
+  },
+  {
+    "text": "refresh",
+    "intent": "reload"
+  },
+  {
+    "text": "reload page",
+    "intent": "reload"
+  },
+  {
+    "text": "refresh this tab",
+    "intent": "reload"
+  },
+  {
+    "text": "reload the page",
+    "intent": "reload"
+  },
+  {
+    "text": "refresh page",
+    "intent": "reload"
+  },
+  {
+    "text": "load page again",
+    "intent": "reload"
+  },
+  {
+    "text": "restart this page",
+    "intent": "reload"
+  },
+  {
+    "text": "refresh browser",
+    "intent": "reload"
+  },
+  {
+    "text": "update this page",
+    "intent": "reload"
+  },
+  {
+    "text": "reload current tab",
+    "intent": "reload"
+  },
+  {
+    "text": "refresh current page",
+    "intent": "reload"
+  },
+  {
+    "text": "hit refresh",
+    "intent": "reload"
+  },
+  {
+    "text": "do a reload",
+    "intent": "reload"
+  },
+  {
+    "text": "reload website",
+    "intent": "reload"
+  },
+  {
+    "text": "refresh site",
+    "intent": "reload"
+  },
+  {
+    "text": "new tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "open a new tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "create new tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "open blank tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "start a new tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "add tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "make a new tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "launch new tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "another tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "give me a new tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "open fresh tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "create a browser tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "new browser tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "tab new",
+    "intent": "new_tab"
+  },
+  {
+    "text": "open empty tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "plus tab",
+    "intent": "new_tab"
+  },
+  {
+    "text": "close tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "close this tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "shut tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "close current tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "exit this tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "remove this tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "dismiss tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "kill this tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "close the tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "get rid of this tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "shut down this tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "close active tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "delete this tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "end this tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "drop this tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "close browser tab",
+    "intent": "close_tab"
+  },
+  {
+    "text": "next tab",
+    "intent": "next_tab"
+  },
+  {
+    "text": "switch to next tab",
+    "intent": "next_tab"
+  },
+  {
+    "text": "tab right",
+    "intent": "next_tab"
+  },
+  {
+    "text": "go to next tab",
+    "intent": "next_tab"
+  },
+  {
+    "text": "move to right tab",
+    "intent": "next_tab"
+  },
+  {
+    "text": "cycle tab forward",
+    "intent": "next_tab"
+  },
+  {
+    "text": "next browser tab",
+    "intent": "next_tab"
+  },
+  {
+    "text": "open tab on the right",
+    "intent": "next_tab"
+  },
+  {
+    "text": "right tab",
+    "intent": "next_tab"
+  },
+  {
+    "text": "forward tab",
+    "intent": "next_tab"
+  },
+  {
+    "text": "jump to next tab",
+    "intent": "next_tab"
+  },
+  {
+    "text": "select next tab",
+    "intent": "next_tab"
+  },
+  {
+    "text": "step right tab",
+    "intent": "next_tab"
+  },
+  {
+    "text": "switch right tab",
+    "intent": "next_tab"
+  },
+  {
+    "text": "advance tab",
+    "intent": "next_tab"
+  },
+  {
+    "text": "tab ahead",
+    "intent": "next_tab"
+  },
+  {
+    "text": "previous tab",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "prev tab",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "last tab",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "tab left",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "switch to previous tab",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "go to previous tab",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "move to left tab",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "cycle tab backward",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "left tab",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "open tab on the left",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "jump to previous tab",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "select previous tab",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "step left tab",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "switch left tab",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "back tab",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "earlier tab",
+    "intent": "prev_tab"
+  },
+  {
+    "text": "go to youtube.com",
+    "intent": "open_url"
+  },
+  {
+    "text": "open wikipedia.org",
+    "intent": "open_url"
+  },
+  {
+    "text": "visit github.com",
+    "intent": "open_url"
+  },
+  {
+    "text": "navigate to google.com",
+    "intent": "open_url"
+  },
+  {
+    "text": "open reddit.com",
+    "intent": "open_url"
+  },
+  {
+    "text": "load bbc.com",
+    "intent": "open_url"
+  },
+  {
+    "text": "browse to example.org",
+    "intent": "open_url"
+  },
+  {
+    "text": "take me to amazon.com",
+    "intent": "open_url"
+  },
+  {
+    "text": "go to gmail.com",
+    "intent": "open_url"
+  },
+  {
+    "text": "open stackoverflow.com",
+    "intent": "open_url"
+  },
+  {
+    "text": "visit medium.com",
+    "intent": "open_url"
+  },
+  {
+    "text": "navigate to openai.com",
+    "intent": "open_url"
+  },
+  {
+    "text": "load nytimes.com",
+    "intent": "open_url"
+  },
+  {
+    "text": "go to arxiv.org",
+    "intent": "open_url"
+  },
+  {
+    "text": "open coursera.org",
+    "intent": "open_url"
+  },
+  {
+    "text": "visit linkedin.com",
+    "intent": "open_url"
+  },
+  {
+    "text": "click login",
+    "intent": "click"
+  },
+  {
+    "text": "click sign in",
+    "intent": "click"
+  },
+  {
+    "text": "press submit button",
+    "intent": "click"
+  },
+  {
+    "text": "click number 5",
+    "intent": "click"
+  },
+  {
+    "text": "tap continue",
+    "intent": "click"
+  },
+  {
+    "text": "select settings",
+    "intent": "click"
+  },
+  {
+    "text": "click the checkout button",
+    "intent": "click"
+  },
+  {
+    "text": "hit play",
+    "intent": "click"
+  },
+  {
+    "text": "press the menu icon",
+    "intent": "click"
+  },
+  {
+    "text": "click add to cart",
+    "intent": "click"
+  },
+  {
+    "text": "choose dark mode",
+    "intent": "click"
+  },
+  {
+    "text": "click on learn more",
+    "intent": "click"
+  },
+  {
+    "text": "tap number 3",
+    "intent": "click"
+  },
+  {
+    "text": "click download pdf",
+    "intent": "click"
+  },
+  {
+    "text": "select privacy policy",
+    "intent": "click"
+  },
+  {
+    "text": "activate home link",
+    "intent": "click"
+  },
+  {
+    "text": "type hello world",
+    "intent": "type_text"
+  },
+  {
+    "text": "enter my email",
+    "intent": "type_text"
+  },
+  {
+    "text": "type laptop into search box",
+    "intent": "type_text"
+  },
+  {
+    "text": "write good morning",
+    "intent": "type_text"
+  },
+  {
+    "text": "input john doe",
+    "intent": "type_text"
+  },
+  {
+    "text": "dictate testing one two three",
+    "intent": "type_text"
+  },
+  {
+    "text": "type password123",
+    "intent": "type_text"
+  },
+  {
+    "text": "enter street address",
+    "intent": "type_text"
+  },
+  {
+    "text": "write thank you in comment box",
+    "intent": "type_text"
+  },
+  {
+    "text": "type artificial intelligence",
+    "intent": "type_text"
+  },
+  {
+    "text": "enter phone number",
+    "intent": "type_text"
+  },
+  {
+    "text": "input feedback message",
+    "intent": "type_text"
+  },
+  {
+    "text": "type username into login field",
+    "intent": "type_text"
+  },
+  {
+    "text": "dictate meeting notes",
+    "intent": "type_text"
+  },
+  {
+    "text": "write a reply",
+    "intent": "type_text"
+  },
+  {
+    "text": "enter verification code",
+    "intent": "type_text"
+  },
+  {
+    "text": "search for running shoes",
+    "intent": "search"
+  },
+  {
+    "text": "search artificial intelligence",
+    "intent": "search"
+  },
+  {
+    "text": "look up weather",
+    "intent": "search"
+  },
+  {
+    "text": "google best laptops",
+    "intent": "search"
+  },
+  {
+    "text": "find wireless headphones",
+    "intent": "search"
+  },
+  {
+    "text": "search wikipedia for alan turing",
+    "intent": "search"
+  },
+  {
+    "text": "look up python tutorials",
+    "intent": "search"
+  },
+  {
+    "text": "search news today",
+    "intent": "search"
+  },
+  {
+    "text": "find coffee shops nearby",
+    "intent": "search"
+  },
+  {
+    "text": "google machine learning",
+    "intent": "search"
+  },
+  {
+    "text": "search for winter jackets",
+    "intent": "search"
+  },
+  {
+    "text": "look up train schedule",
+    "intent": "search"
+  },
+  {
+    "text": "find cheap flights",
+    "intent": "search"
+  },
+  {
+    "text": "search recipes for pasta",
+    "intent": "search"
+  },
+  {
+    "text": "google chrome extensions",
+    "intent": "search"
+  },
+  {
+    "text": "search for backpacks",
+    "intent": "search"
+  },
+  {
+    "text": "submit",
+    "intent": "submit"
+  },
+  {
+    "text": "submit form",
+    "intent": "submit"
+  },
+  {
+    "text": "press enter",
+    "intent": "submit"
+  },
+  {
+    "text": "send form",
+    "intent": "submit"
+  },
+  {
+    "text": "hit enter",
+    "intent": "submit"
+  },
+  {
+    "text": "submit the form",
+    "intent": "submit"
+  },
+  {
+    "text": "confirm form",
+    "intent": "submit"
+  },
+  {
+    "text": "send this form",
+    "intent": "submit"
+  },
+  {
+    "text": "enter key",
+    "intent": "submit"
+  },
+  {
+    "text": "complete submission",
+    "intent": "submit"
+  },
+  {
+    "text": "send it",
+    "intent": "submit"
+  },
+  {
+    "text": "submit search",
+    "intent": "submit"
+  },
+  {
+    "text": "hit return",
+    "intent": "submit"
+  },
+  {
+    "text": "press return key",
+    "intent": "submit"
+  },
+  {
+    "text": "submit details",
+    "intent": "submit"
+  },
+  {
+    "text": "apply form",
+    "intent": "submit"
+  },
+  {
+    "text": "read page",
+    "intent": "read_page"
+  },
+  {
+    "text": "read this page aloud",
+    "intent": "read_page"
+  },
+  {
+    "text": "read article",
+    "intent": "read_page"
+  },
+  {
+    "text": "start reading",
+    "intent": "read_page"
+  },
+  {
+    "text": "speak page",
+    "intent": "read_page"
+  },
+  {
+    "text": "read aloud",
+    "intent": "read_page"
+  },
+  {
+    "text": "read the text",
+    "intent": "read_page"
+  },
+  {
+    "text": "narrate this page",
+    "intent": "read_page"
+  },
+  {
+    "text": "read content to me",
+    "intent": "read_page"
+  },
+  {
+    "text": "voiceover page",
+    "intent": "read_page"
+  },
+  {
+    "text": "read main article",
+    "intent": "read_page"
+  },
+  {
+    "text": "speak the article",
+    "intent": "read_page"
+  },
+  {
+    "text": "read out loud",
+    "intent": "read_page"
+  },
+  {
+    "text": "read this website",
+    "intent": "read_page"
+  },
+  {
+    "text": "start reading page",
+    "intent": "read_page"
+  },
+  {
+    "text": "tell me what the page says",
+    "intent": "read_page"
+  },
+  {
+    "text": "stop reading",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "be quiet",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "mute speech",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "silence",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "stop speaking",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "pause reading",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "cancel speech",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "shut up",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "end voiceover",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "stop talking",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "hush",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "stop tts",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "cancel reading",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "quiet please",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "turn off reading",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "stop narration",
+    "intent": "stop_reading"
+  },
+  {
+    "text": "zoom in",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "make text bigger",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "increase zoom",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "enlarge page",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "magnify",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "make font larger",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "zoom closer",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "scale up page",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "bigger text",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "make everything bigger",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "increase magnification",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "zoom in a bit",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "larger view",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "boost zoom",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "make page larger",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "bigger font size",
+    "intent": "zoom_in"
+  },
+  {
+    "text": "zoom out",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "make text smaller",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "decrease zoom",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "shrink page",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "demagnify",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "make font smaller",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "zoom further out",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "scale down page",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "smaller text",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "make everything smaller",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "reduce magnification",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "zoom out a bit",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "smaller view",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "lower zoom",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "make page smaller",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "smaller font size",
+    "intent": "zoom_out"
+  },
+  {
+    "text": "help",
+    "intent": "help"
+  },
+  {
+    "text": "what can I say",
+    "intent": "help"
+  },
+  {
+    "text": "show commands",
+    "intent": "help"
+  },
+  {
+    "text": "list commands",
+    "intent": "help"
+  },
+  {
+    "text": "help me",
+    "intent": "help"
+  },
+  {
+    "text": "commands",
+    "intent": "help"
+  },
+  {
+    "text": "open help",
+    "intent": "help"
+  },
+  {
+    "text": "show cheat sheet",
+    "intent": "help"
+  },
+  {
+    "text": "what commands work",
+    "intent": "help"
+  },
+  {
+    "text": "how do I use this",
+    "intent": "help"
+  },
+  {
+    "text": "available commands",
+    "intent": "help"
+  },
+  {
+    "text": "voice commands list",
+    "intent": "help"
+  },
+  {
+    "text": "guide me",
+    "intent": "help"
+  },
+  {
+    "text": "show instructions",
+    "intent": "help"
+  },
+  {
+    "text": "display help",
+    "intent": "help"
+  },
+  {
+    "text": "what can you do",
+    "intent": "help"
+  },
+  {
+    "text": "stop listening",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "turn off mic",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "pause listening",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "goodbye voicenav",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "mic off",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "disable microphone",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "stop voice control",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "mute microphone",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "sleep",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "quit listening",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "deactivate mic",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "stop recognition",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "stop hearing me",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "turn microphone off",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "pause voice control",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "go to sleep",
+    "intent": "stop_listening"
+  },
+  {
+    "text": "show numbers",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "number elements",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "show labels",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "display numbers",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "show hints",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "put numbers on buttons",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "label links",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "turn on numbers",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "show numbered badges",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "number all links",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "display element numbers",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "show click numbers",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "label elements",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "show overlay numbers",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "turn on hints",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "highlight with numbers",
+    "intent": "show_numbers"
+  },
+  {
+    "text": "hide numbers",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "clear numbers",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "remove labels",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "close numbers",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "hide hints",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "turn off numbers",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "remove numbered badges",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "clear overlays",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "hide labels",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "remove element numbers",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "turn off hints",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "dismiss numbers",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "clear badges",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "hide overlay numbers",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "erase numbers",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "stop showing numbers",
+    "intent": "hide_numbers"
+  },
+  {
+    "text": "focus search box",
+    "intent": "focus"
+  },
+  {
+    "text": "focus email field",
+    "intent": "focus"
+  },
+  {
+    "text": "focus password",
+    "intent": "focus"
+  },
+  {
+    "text": "focus username input",
+    "intent": "focus"
+  },
+  {
+    "text": "select search bar",
+    "intent": "focus"
+  },
+  {
+    "text": "put cursor in email",
+    "intent": "focus"
+  },
+  {
+    "text": "focus comment field",
+    "intent": "focus"
+  },
+  {
+    "text": "focus name box",
+    "intent": "focus"
+  },
+  {
+    "text": "highlight input field",
+    "intent": "focus"
+  },
+  {
+    "text": "move cursor to search",
+    "intent": "focus"
+  },
+  {
+    "text": "focus phone input",
+    "intent": "focus"
+  },
+  {
+    "text": "focus address field",
+    "intent": "focus"
+  },
+  {
+    "text": "focus the text box",
+    "intent": "focus"
+  },
+  {
+    "text": "activate search box",
+    "intent": "focus"
+  },
+  {
+    "text": "go to password field",
+    "intent": "focus"
+  },
+  {
+    "text": "focus zip code",
+    "intent": "focus"
+  }
+]
