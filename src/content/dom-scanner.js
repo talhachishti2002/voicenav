@@ -45,20 +45,22 @@ export function isElementVisible(el, win = globalThis.window) {
   if (!el || typeof el.getBoundingClientRect !== 'function') return false;
   if (el.disabled || el.getAttribute?.('aria-disabled') === 'true') return false;
   if (el.id === 'voicenav-toast' || el.closest?.('#voicenav-overlay-root')) return false;
+  if (el.closest?.('[aria-hidden="true"], [hidden]')) return false;
 
   const view = el.ownerDocument?.defaultView || win;
   const style = view?.getComputedStyle ? view.getComputedStyle(el) : null;
   if (style) {
     if (style.display === 'none' || style.visibility === 'hidden') return false;
     if (Number.parseFloat(style.opacity) === 0) return false;
+    if (style.clip === 'rect(0px, 0px, 0px, 0px)') return false;
   }
 
   const rect = el.getBoundingClientRect();
-  if (rect.width <= 1 || rect.height <= 1) return false;
+  if (rect.width < 6 || rect.height < 6) return false;
 
-  // Exclude elements clipped far off-screen horizontally
+  // Exclude elements clipped off-screen horizontally or far above viewport
   const vw = view?.innerWidth || 1280;
-  if (rect.right < -20 || rect.left > vw + 20) return false;
+  if (rect.right <= 0 || rect.left >= vw || rect.left < -10) return false;
 
   return true;
 }
@@ -156,9 +158,10 @@ export function buildDescriptor(el, id, offsetX = 0, offsetY = 0) {
   const labelText = getAssociatedLabelText(el);
 
   const vh = globalThis.window?.innerHeight || 900;
+  const vw = globalThis.window?.innerWidth || 1280;
   const top = rect.top + offsetY;
   const left = rect.left + offsetX;
-  const inViewport = top >= -40 && top <= vh + 40;
+  const inViewport = top >= 0 && top < vh && left >= 0 && left < vw;
 
   // Compute single deduplicated searchable string
   const parts = [text, valueText, ariaLabel, labelText, placeholder, title, alt, name, role]

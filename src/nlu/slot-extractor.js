@@ -1,8 +1,8 @@
 import { normalizeUtterance } from './rule-classifier.js';
 
 const NUMBER_WORDS = {
-  zero: 0, one: 1, first: 1, two: 2, second: 2, three: 3, third: 3,
-  four: 4, fourth: 4, five: 5, fifth: 5, six: 6, sixth: 6,
+  zero: 0, one: 1, first: 1, '1st': 1, two: 2, second: 2, '2nd': 2, three: 3, third: 3, '3rd': 3,
+  four: 4, fourth: 4, '4th': 4, five: 5, fifth: 5, '5th': 5, six: 6, sixth: 6,
   seven: 7, seventh: 7, eight: 8, eighth: 8, nine: 9, ninth: 9,
   ten: 10, tenth: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14,
   fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20
@@ -119,7 +119,24 @@ export function extractSlots(transcript, intent) {
 
     case 'search': {
       const m = norm.match(/^(?:search|serch|look\s+up|find|google)\s+(?:for\s+)?(.+)$/);
-      slots.text = m ? m[1].trim() : norm;
+      let q = m ? m[1].trim() : norm;
+      const playSuffix = /\s+and\s+(?:play|open(?:\s+the\s+first\s+result)?)$/i;
+      if (playSuffix.test(q)) {
+        q = q.replace(playSuffix, '').trim();
+        slots.autoPlayFirst = true;
+      }
+      slots.text = q;
+      break;
+    }
+
+    case 'play_media': {
+      const m = norm.match(/^(?:play|watch|listen\s+to)\s+(.+)$/);
+      const rawTarget = (m ? m[1] : norm).trim();
+      const ordinalMatch = rawTarget.match(/\b(first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th)\b/i);
+      if (ordinalMatch) {
+        slots.number = NUMBER_WORDS[ordinalMatch[1].toLowerCase()] || 1;
+      }
+      slots.target = rawTarget;
       break;
     }
 

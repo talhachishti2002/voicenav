@@ -165,6 +165,12 @@ export const INTENTS = [
     description: 'Undo the last scroll or page navigation action.',
     slots: [],
     examples: ['undo', 'undo last scroll', 'undo navigation']
+  },
+  {
+    name: 'play_media',
+    description: 'Play a video/song on the page or search and play it.',
+    slots: ['target', 'number'],
+    examples: ['play the first video', 'play this song', 'play haal e dil']
   }
 ];
 

@@ -6,7 +6,7 @@
 
 export const DEFAULT_SETTINGS = {
   language: 'en-US',
-  ttsEnabled: true,
+  ttsEnabled: false,
   speechRate: 1.0,
   scrollRatio: 0.8,
   embeddingsEnabled: false,

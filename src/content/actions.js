@@ -121,6 +121,73 @@ function findSearchInput(descriptors) {
   return null;
 }
 
+function findProminentContentLinks() {
+  if (typeof document === 'undefined') return [];
+  const selectors = [
+    'ytd-video-renderer a#video-title',
+    'ytd-rich-item-renderer a#video-title',
+    'a#video-title',
+    'a[href*="/watch?v="]',
+    'main h3 a',
+    'main h2 a',
+    '#search a h3',
+    'article a[href]',
+    'main a[href]'
+  ];
+
+  const seenHrefs = new Set();
+  const results = [];
+  for (const sel of selectors) {
+    const nodes = Array.from(document.querySelectorAll(sel));
+    for (const node of nodes) {
+      const link = node.tagName === 'A' ? node : node.closest?.('a');
+      if (!link) continue;
+      const rect = link.getBoundingClientRect?.();
+      if (!rect || rect.width < 12 || rect.height < 12) continue;
+      const href = link.getAttribute('href') || '';
+      const text = (link.innerText || link.textContent || link.getAttribute('title') || '').replace(/\s+/g, ' ').trim();
+      if (!text || text.length < 3) continue;
+      if (href && seenHrefs.has(href)) continue;
+      if (href) seenHrefs.add(href);
+      results.push({ element: link, label: text });
+    }
+    if (results.length >= 10) break;
+  }
+  return results;
+}
+
+function handleOrdinalOrMediaSelection(targetText, ordinalNum = null) {
+  const num = ordinalNum || 1;
+  const mediaLinks = findProminentContentLinks();
+
+  // If on a video watch page with an explicit "play this" / "play it" and no result list, click play button
+  if (/^(?:it|this|this\s+song|this\s+video|play)$/i.test((targetText || '').trim())) {
+    const playBtn = document.querySelector('.ytp-play-button, button[aria-label*="play" i]');
+    const videoEl = document.querySelector('video');
+    if (videoEl && videoEl.paused && playBtn) {
+      playBtn.click();
+      return { ok: true, spoken: 'Playing video', ack: 'Clicked Play button' };
+    }
+    if (videoEl && videoEl.paused) {
+      videoEl.play().catch(() => {});
+      return { ok: true, spoken: 'Playing video', ack: 'Started video playback' };
+    }
+  }
+
+  if (mediaLinks.length >= num) {
+    const chosen = mediaLinks[num - 1];
+    hideNumbers();
+    chosen.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    chosen.element.click();
+    return {
+      ok: true,
+      spoken: `Opening ${chosen.label.slice(0, 35)}`,
+      ack: `Opened #${num}: "${chosen.label.slice(0, 50)}"`
+    };
+  }
+  return null;
+}
+
 function extractReadablePageText(maxChars = 2500) {
   if (typeof document === 'undefined') return '';
   const root = document.querySelector('main, article, [role="main"]') || document.body;
@@ -278,7 +345,15 @@ export function executePageAction(command, options = {}) {
         };
       }
 
-      // 2. Click by spoken target text
+      // 2. Handle pronouns ("click it") or ordinal content targets ("click the first song/result/link")
+      const cleanTarget = (slots.target || '').trim().toLowerCase();
+      if (/^(?:it|this|that|this\s+one|first\s+one)$/.test(cleanTarget) ||
+          /\b(first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th)\b/.test(cleanTarget)) {
+        const ordinalHit = handleOrdinalOrMediaSelection(cleanTarget, slots.number || 1);
+        if (ordinalHit) return ordinalHit;
+      }
+
+      // 3. Click by spoken target text
       const descriptors = scanDOM(document);
       const resolved = resolveTarget(slots.target, descriptors, options);
 
@@ -326,6 +401,53 @@ export function executePageAction(command, options = {}) {
         ok: true,
         spoken: `Clicked ${slots.target || label.slice(0, 30)}`,
         ack: `Clicked "${label.slice(0, 50)}" (score ${resolved.match.score.toFixed(2)})`
+      };
+    }
+
+    case 'play_media': {
+      const target = (slots.target || '').trim();
+      // Ordinal or "this song" / "it"
+      if (slots.number != null || /^(?:it|this|this\s+song|this\s+video|the\s+song|the\s+video)$/i.test(target)) {
+        const mediaHit = handleOrdinalOrMediaSelection(target, slots.number || 1);
+        if (mediaHit) return mediaHit;
+      }
+
+      // Try matching visible video/song titles on the page first
+      const descriptors = scanDOM(document);
+      const ranked = rankElementsHybrid(target, descriptors, options);
+      if (ranked[0] && ranked[0].score >= 0.45) {
+        const el = getElementById(ranked[0].descriptor.id);
+        if (el) {
+          const label = getElementLabel(el, ranked[0].descriptor);
+          hideNumbers();
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.click();
+          return { ok: true, spoken: `Playing ${label.slice(0, 35)}`, ack: `Clicked "${label.slice(0, 50)}"` };
+        }
+      }
+
+      // Otherwise search for the song/video in the site's search bar and auto-play top result
+      const searchInput = findSearchInput(descriptors);
+      if (searchInput && target) {
+        setInputValue(searchInput, target);
+        if (searchInput.form) {
+          if (typeof searchInput.form.requestSubmit === 'function') searchInput.form.requestSubmit();
+          else searchInput.form.submit();
+        } else {
+          searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+        }
+        return {
+          ok: true,
+          autoPlayFirst: true,
+          spoken: `Searching and playing ${target}`,
+          ack: `Searching "${target}" and opening #1 result...`
+        };
+      }
+
+      return {
+        ok: false,
+        spoken: `Could not find ${target || 'media'} to play`,
+        error: `No playable match for "${target}"`
       };
     }
 
@@ -432,7 +554,12 @@ export function executePageAction(command, options = {}) {
         searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
         searchInput.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
       }
-      return { ok: true, spoken: `Searching for ${query}`, ack: `Searched for "${query}"` };
+      return {
+        ok: true,
+        autoPlayFirst: Boolean(slots.autoPlayFirst),
+        spoken: `Searching for ${query}`,
+        ack: slots.autoPlayFirst ? `Searched "${query}" and opening #1 result...` : `Searched for "${query}"`
+      };
     }
 
     case 'submit': {

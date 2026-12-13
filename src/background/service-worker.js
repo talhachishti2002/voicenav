@@ -21,11 +21,39 @@ async function loadMLModel() {
   return mlModelPromise;
 }
 
+const ML_INTENT_KEYWORDS = {
+  close_tab: /\b(tab|close|klose|shut|exit|remove|kill)\b/i,
+  new_tab: /\btab\b/i,
+  next_tab: /\btab\b/i,
+  prev_tab: /\btab\b/i,
+  scroll_top: /\b(top|topmost|beginning|start)\b/i,
+  scroll_bottom: /\b(bottom|end|footer)\b/i,
+  scroll_down: /\b(scroll|scrol|down|downward|lower|screen|page)\b/i,
+  scroll_up: /\b(scroll|scrol|up|upward|higher|screen|page)\b/i,
+  go_back: /\b(back|bak|backward|previous|return)\b/i,
+  go_forward: /\b(forward|forwrd|ahead|next)\b/i,
+  reload: /\b(reload|refresh|freshen|restart)\b/i,
+  zoom_in: /\b(zoom|zom|big|bigger|large|larger|enlarge|magnify|increase)\b/i,
+  zoom_out: /\b(zoom|zom|small|smaller|shrink|decrease|reduce)\b/i,
+  stop_reading: /\b(stop|pause|cancel|quiet|mute|silence|shut|hush|tts|read|reed|speech)\b/i,
+  stop_listening: /\b(stop|pause|disable|mute|sleep|quit|off|mic|microphone|listen|listn)\b/i,
+  undo: /\b(undo|revert)\b/i,
+  show_numbers: /\b(number|numbr|numbers|numbrs|label|labels|badge|badges|hint|hints|overlay|element|elements)\b/i,
+  hide_numbers: /\b(number|numbr|numbers|numbrs|label|labels|badge|badges|hint|hints|overlay)\b/i,
+  help: /\b(help|halp|command|commands|guide)\b/i
+};
+
+export function isPlausibleMlIntent(text, intent) {
+  const gate = ML_INTENT_KEYWORDS[intent];
+  if (!gate) return true;
+  return gate.test(text || '');
+}
+
 /**
  * Calibrated NLU Cascade:
- * 1. High-precision structural rules (confidence >= 0.85) run first so ML softmax
- *    cannot hijack explicit commands like "click search" or "type hello".
- * 2. Multinomial Naive Bayes runs next, gated by confidence >= 0.60 and margin >= 0.20.
+ * 1. High-precision structural rules (confidence >= 0.85) run first.
+ * 2. Multinomial Naive Bayes runs next, gated by confidence >= 0.60, margin >= 0.20,
+ *    and domain-keyword sanity (so unrelated speech never triggers close_tab/scroll_top).
  * 3. Lower-confidence rule patterns act as final local fallback.
  */
 export async function classifyUtterance(text) {
@@ -38,7 +66,12 @@ export async function classifyUtterance(text) {
   if (model) {
     const mlRes = classifyML(text, model, 'naive_bayes');
     const margin = mlRes.margin ?? 0;
-    if (mlRes.intent !== 'unknown' && mlRes.confidence >= 0.60 && margin >= 0.20) {
+    if (
+      mlRes.intent !== 'unknown' &&
+      mlRes.confidence >= 0.60 &&
+      margin >= 0.20 &&
+      isPlausibleMlIntent(text, mlRes.intent)
+    ) {
       return mlRes;
     }
   }
@@ -463,7 +496,7 @@ async function processCommandTranscript(text) {
       slots,
       source: classification.source,
       error: `Did not understand: "${text}"`,
-      spoken: "I didn't understand that. Say help for commands."
+      spoken: "I didn't catch that."
     };
   }
 
@@ -570,6 +603,17 @@ async function dispatchClassifiedCommand(text, classification, slots, settings, 
 
   if (pageResp.needsConfirmation && pageResp.pendingCommand) {
     await setSessionState({ pendingConfirmation: pageResp.pendingCommand });
+  }
+
+  // If "search for X and play" or "play X" submitted a search, auto-open result #1 after SPA renders
+  if (pageResp.ok && pageResp.autoPlayFirst) {
+    setTimeout(() => {
+      chrome.tabs.sendMessage(tabResult.tabId, {
+        type: 'EXECUTE_ACTION',
+        command: { intent: 'play_media', slots: { target: 'first', number: 1 }, confidence: 1 },
+        options: { scrollRatio: settings.scrollRatio, overlayColor: settings.overlayColor }
+      }).catch(() => {});
+    }, 1800);
   }
 
   await appendHistory({

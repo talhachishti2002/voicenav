@@ -278,9 +278,14 @@ async function handleTranscript(text, isFinal, confidence = 1) {
       renderHelp(reply.commands, reply.contextHint || '');
     }
 
-    const speakText = reply?.textToRead || reply?.spoken || '';
-    if (speakText) {
-      speak(speakText, {
+    if (reply?.textToRead) {
+      speak(reply.textToRead, {
+        enabled: true,
+        rate: settings.speechRate,
+        lang: settings.language
+      });
+    } else if (reply?.spoken) {
+      speak(reply.spoken, {
         enabled: settings.ttsEnabled,
         rate: settings.speechRate,
         lang: settings.language

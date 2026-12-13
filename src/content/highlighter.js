@@ -34,9 +34,23 @@ export function showNumbers(descriptors, { color = '#2563eb', onlyInViewport = t
   if (typeof document === 'undefined') return 0;
   hideNumbers();
 
-  const items = onlyInViewport
-    ? descriptors.filter((d) => d.inViewport)
+  const rawItems = onlyInViewport
+    ? descriptors.filter((d) => d.inViewport && d.rect.width >= 10 && d.rect.height >= 10)
     : descriptors;
+
+  // Deduplicate overlapping badges (e.g., thumbnail + title wrapping the same link)
+  const items = [];
+  const seenCenters = [];
+  for (const d of rawItems) {
+    const cx = d.rect.left + d.rect.width / 2;
+    const cy = d.rect.top + d.rect.height / 2;
+    const tooClose = seenCenters.some((p) => Math.abs(p.cx - cx) < 18 && Math.abs(p.cy - cy) < 14);
+    if (!tooClose) {
+      seenCenters.push({ cx, cy });
+      items.push(d);
+    }
+    if (items.length >= 45) break;
+  }
 
   if (!items.length) return 0;
 

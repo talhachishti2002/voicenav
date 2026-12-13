@@ -176,6 +176,14 @@ const RULE_TABLE = [
       { re: /^(?:submit|submit\s+(?:the\s+)?form|send\s+form|press\s+enter|hit\s+enter)$/, score: 0.94 }
     ]
   },
+  // Play media / video / song (before generic search or click)
+  {
+    intent: 'play_media',
+    patterns: [
+      { re: /^(?:play|watch|listen\s+to)\s+(.+)$/, score: 0.94 },
+      { re: /^(?:the\s+)?(?:first|1st|second|2nd|third|3rd|fourth|4th|fifth|5th)\s+(?:song|video|result|link|item|one)$/, score: 0.92 }
+    ]
+  },
   // Search
   {
     intent: 'search',
