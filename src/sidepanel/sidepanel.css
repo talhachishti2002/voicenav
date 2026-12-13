@@ -28,7 +28,7 @@ body {
 .vn-app {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 11px;
   padding: 14px;
   min-height: 100vh;
 }
@@ -93,7 +93,6 @@ body {
 .vn-mic-section {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 6px;
 }
 
@@ -103,7 +102,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 12px 16px;
+  padding: 11px 16px;
   border-radius: 10px;
   border: 1px solid transparent;
   background: var(--primary);
@@ -111,7 +110,7 @@ body {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, transform 0.1s ease;
+  transition: background 0.15s ease;
 }
 
 .vn-mic-btn:hover {
@@ -138,6 +137,21 @@ body {
   50% { transform: scale(1.45); opacity: 0.55; }
 }
 
+.vn-inline-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.vn-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
 .vn-hint {
   margin: 0;
   font-size: 11px;
@@ -150,6 +164,37 @@ kbd {
   border-radius: 4px;
   padding: 1px 5px;
   font-size: 11px;
+}
+
+.vn-manual-form {
+  display: flex;
+  gap: 6px;
+}
+
+.vn-manual-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.vn-send-btn {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vn-send-btn:hover {
+  border-color: var(--primary);
 }
 
 .vn-card {
@@ -183,7 +228,7 @@ kbd {
 }
 
 .vn-transcript {
-  min-height: 54px;
+  min-height: 46px;
   padding: 8px;
   border-radius: 6px;
   background: var(--bg);
@@ -201,6 +246,12 @@ kbd {
   font-weight: 500;
 }
 
+.vn-intent-meta {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
 .vn-placeholder {
   color: var(--muted);
   font-size: 12px;
@@ -215,6 +266,21 @@ kbd {
   padding: 0;
 }
 
+.vn-help-list {
+  margin: 0;
+  padding-left: 16px;
+  max-height: 180px;
+  overflow-y: auto;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vn-help-list code {
+  color: #93c5fd;
+}
+
 .vn-log {
   list-style: none;
   margin: 0;
@@ -222,7 +288,7 @@ kbd {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 240px;
+  max-height: 220px;
   overflow-y: auto;
 }
 

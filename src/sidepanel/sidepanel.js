@@ -1,20 +1,37 @@
 import { createLogger } from '../utils/logger.js';
-import { getSettings } from '../utils/storage.js';
+import { getSettings, saveSettings } from '../utils/storage.js';
+import { speak, stopSpeaking } from '../tts/speak.js';
 
 const log = createLogger('SidePanel');
 
 const micBtn = document.getElementById('mic-toggle-btn');
 const micBtnLabel = document.getElementById('mic-btn-label');
+const ttsToggle = document.getElementById('tts-toggle');
+const manualForm = document.getElementById('manual-cmd-form');
+const manualInput = document.getElementById('manual-cmd-input');
 const statusBadge = document.getElementById('status-badge');
 const transcriptBox = document.getElementById('transcript-box');
+const intentMeta = document.getElementById('intent-meta');
 const confidencePill = document.getElementById('confidence-pill');
 const commandLog = document.getElementById('command-log');
 const clearLogBtn = document.getElementById('clear-log-btn');
+const helpCard = document.getElementById('help-card');
+const helpList = document.getElementById('help-list');
+const closeHelpBtn = document.getElementById('close-help-btn');
 const errorBanner = document.getElementById('error-banner');
 
 let recognition = null;
 let isListening = false;
 let shouldKeepListening = false;
+let cachedSettings = null;
+
+async function refreshSettings() {
+  cachedSettings = await getSettings();
+  if (ttsToggle) {
+    ttsToggle.checked = Boolean(cachedSettings.ttsEnabled);
+  }
+  return cachedSettings;
+}
 
 function setStatus(text, kind = 'idle') {
   statusBadge.textContent = text;
@@ -58,22 +75,94 @@ function renderTranscript(text, isFinal, confidence) {
     : '—';
 }
 
+function renderHelp(commands) {
+  helpList.innerHTML = '';
+  for (const cmd of commands || []) {
+    const li = document.createElement('li');
+    li.innerHTML = `<code>${cmd.example}</code> — <span>${cmd.description}</span>`;
+    helpList.appendChild(li);
+  }
+  helpCard.classList.remove('hidden');
+}
+
 function updateButtonUI(listening) {
   micBtn.classList.toggle('is-listening', listening);
   micBtn.setAttribute('aria-pressed', String(listening));
   micBtnLabel.textContent = listening ? 'Stop Listening' : 'Start Listening';
 }
 
+async function handleTranscript(text, isFinal, confidence = 1) {
+  renderTranscript(text, isFinal, confidence);
+  const settings = cachedSettings || await refreshSettings();
+
+  try {
+    const reply = await chrome.runtime.sendMessage({
+      type: 'VOICE_TRANSCRIPT',
+      text,
+      isFinal,
+      confidence,
+      timestamp: Date.now()
+    });
+
+    if (!isFinal) return;
+
+    if (reply?.intent) {
+      intentMeta.textContent = `Intent: ${reply.intent} (${Math.round((reply.confidence || 0) * 100)}%, ${reply.source || 'nlu'})`;
+    }
+
+    if (reply?.stopReading) {
+      stopSpeaking();
+    }
+
+    if (reply?.stopListening) {
+      stopListening();
+    }
+
+    if (reply?.showHelp && reply?.commands) {
+      renderHelp(reply.commands);
+    }
+
+    if (reply?.textToRead) {
+      speak(reply.textToRead, {
+        enabled: settings.ttsEnabled,
+        rate: settings.speechRate,
+        lang: settings.language
+      });
+    } else if (reply?.spoken) {
+      speak(reply.spoken, {
+        enabled: settings.ttsEnabled,
+        rate: settings.speechRate,
+        lang: settings.language
+      });
+    }
+
+    if (reply?.ok) {
+      showError('');
+      appendLog(text, reply.ack || `Executed ${reply.intent}`, true);
+    } else {
+      appendLog(text, reply?.error || 'Command failed', false);
+      if (reply?.restricted) {
+        showError(reply.error);
+      }
+    }
+  } catch (err) {
+    log.error('Failed to process transcript:', err);
+    if (isFinal) {
+      appendLog(text, err.message, false);
+    }
+  }
+}
+
 async function initSpeechRecognition() {
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRec) {
-    showError('Web Speech API (SpeechRecognition) is unavailable in this browser.');
-    setStatus('Unsupported', 'error');
+    showError('Web Speech API (SpeechRecognition) is unavailable in this browser. You can still type commands below.');
+    setStatus('Text Only', 'idle');
     micBtn.disabled = true;
     return null;
   }
 
-  const settings = await getSettings();
+  const settings = await refreshSettings();
   const rec = new SpeechRec();
   rec.lang = settings.language || 'en-US';
   rec.continuous = true;
@@ -105,35 +194,7 @@ async function initSpeechRecognition() {
 
     const displayText = (finalText || interim).trim();
     if (!displayText) return;
-
-    const isFinal = Boolean(finalText.trim());
-    renderTranscript(displayText, isFinal, confidence);
-
-    try {
-      const reply = await chrome.runtime.sendMessage({
-        type: 'VOICE_TRANSCRIPT',
-        text: displayText,
-        isFinal,
-        confidence,
-        timestamp: Date.now()
-      });
-
-      if (isFinal) {
-        if (reply?.ok) {
-          appendLog(displayText, reply.response?.ack || 'Delivered to active tab', true);
-        } else {
-          appendLog(displayText, reply?.error || 'Could not reach active tab', false);
-          if (reply?.restricted) {
-            showError(reply.error);
-          }
-        }
-      }
-    } catch (err) {
-      log.error('Failed to send transcript:', err);
-      if (isFinal) {
-        appendLog(displayText, err.message, false);
-      }
-    }
+    await handleTranscript(displayText, Boolean(finalText.trim()), confidence);
   };
 
   rec.onerror = (event) => {
@@ -154,7 +215,6 @@ async function initSpeechRecognition() {
     isListening = false;
     updateButtonUI(false);
     if (shouldKeepListening) {
-      // Auto-restart continuous listening seamlessly unless stopped by the user.
       setTimeout(() => {
         if (shouldKeepListening && recognition) {
           try {
@@ -178,7 +238,7 @@ async function startListening() {
     recognition = await initSpeechRecognition();
   }
   if (!recognition) return;
-  const settings = await getSettings();
+  const settings = await refreshSettings();
   recognition.lang = settings.language || 'en-US';
   shouldKeepListening = true;
   try {
@@ -206,8 +266,25 @@ micBtn.addEventListener('click', () => {
   }
 });
 
+ttsToggle?.addEventListener('change', async () => {
+  cachedSettings = await saveSettings({ ttsEnabled: ttsToggle.checked });
+  if (!ttsToggle.checked) stopSpeaking();
+});
+
+manualForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const cmd = manualInput.value.trim();
+  if (!cmd) return;
+  manualInput.value = '';
+  await handleTranscript(cmd, true, 1.0);
+});
+
 clearLogBtn.addEventListener('click', () => {
   commandLog.innerHTML = '';
+});
+
+closeHelpBtn?.addEventListener('click', () => {
+  helpCard.classList.add('hidden');
 });
 
 chrome.runtime.onMessage.addListener((msg) => {
@@ -220,4 +297,5 @@ chrome.runtime.onMessage.addListener((msg) => {
   }
 });
 
+refreshSettings();
 log.info('Side panel initialized');

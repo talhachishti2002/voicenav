@@ -1,13 +1,21 @@
 /**
  * VoiceNav Content Script Entry Point (MV3 classic script wrapper).
- * Prevents duplicate initialization on dynamic injection and displays
- * non-intrusive status toasts on the active web page.
+ * Lazily imports ES modules (actions.js, and in later phases dom-scanner.js / highlighter.js)
+ * via chrome.runtime.getURL so core logic remains standard ES modules testable in Node.
  */
 (() => {
   if (window.__voiceNavInjected) return;
   window.__voiceNavInjected = true;
 
   let toastTimer = null;
+  let actionsModulePromise = null;
+
+  function loadActions() {
+    if (!actionsModulePromise) {
+      actionsModulePromise = import(chrome.runtime.getURL('src/content/actions.js'));
+    }
+    return actionsModulePromise;
+  }
 
   function ensureToastElement() {
     let el = document.getElementById('voicenav-toast');
@@ -46,9 +54,9 @@
     const el = ensureToastElement();
     const borderColors = {
       info: 'rgba(59, 130, 246, 0.65)',
-      success: 'rgba(34, 197, 94, 0.7)',
-      error: 'rgba(239, 68, 68, 0.75)',
-      warning: 'rgba(245, 158, 11, 0.75)'
+      success: 'rgba(34, 197, 94, 0.75)',
+      error: 'rgba(239, 68, 68, 0.8)',
+      warning: 'rgba(245, 158, 11, 0.8)'
     };
     el.style.borderColor = borderColors[variant] || borderColors.info;
     el.textContent = text;
@@ -59,7 +67,7 @@
     toastTimer = setTimeout(() => {
       el.style.opacity = '0';
       el.style.transform = 'translateY(6px)';
-    }, 3000);
+    }, 3200);
   }
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -70,9 +78,27 @@
 
     if (message?.type === 'SHOW_HEARD_TOAST') {
       const label = message.isFinal ? `Heard: ${message.text}` : `Listening: ${message.text}`;
-      showToast(label, message.isFinal ? 'success' : 'info');
+      showToast(label, message.isFinal ? 'info' : 'info');
       sendResponse({ ok: true, ack: `Displayed "${message.text}"` });
       return false;
+    }
+
+    if (message?.type === 'EXECUTE_ACTION') {
+      (async () => {
+        try {
+          const actions = await loadActions();
+          const result = actions.executePageAction(message.command, message.options || {});
+          const toastMsg = result.ok
+            ? (result.ack || `Executed ${message.command.intent}`)
+            : (result.error || result.spoken || 'Action failed');
+          showToast(toastMsg, result.needsConfirmation ? 'warning' : (result.ok ? 'success' : 'error'));
+          sendResponse(result);
+        } catch (err) {
+          showToast(`Error: ${err.message}`, 'error');
+          sendResponse({ ok: false, error: err.message, spoken: 'Action failed' });
+        }
+      })();
+      return true;
     }
 
     return false;

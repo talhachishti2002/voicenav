@@ -1,5 +1,8 @@
 import { createLogger } from '../utils/logger.js';
-import { getSessionState, setSessionState } from '../utils/storage.js';
+import { getSessionState, setSessionState, getSettings, appendHistory } from '../utils/storage.js';
+import { classifyRule, normalizeUtterance } from '../nlu/rule-classifier.js';
+import { extractSlots } from '../nlu/slot-extractor.js';
+import { INTENTS } from '../nlu/intents.js';
 
 const log = createLogger('SW');
 
@@ -24,7 +27,6 @@ export function isRestrictedUrl(url) {
   return false;
 }
 
-// Configure the side panel to open when the toolbar action icon is clicked.
 if (chrome.sidePanel?.setPanelBehavior) {
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch((err) => {
     log.warn('Failed to set side panel behavior:', err.message);
@@ -33,10 +35,9 @@ if (chrome.sidePanel?.setPanelBehavior) {
 
 chrome.runtime.onInstalled.addListener(async (details) => {
   log.info('Extension installed/updated:', details.reason);
-  await setSessionState({ listening: false, lastStatus: 'Ready' });
+  await setSessionState({ listening: false, lastStatus: 'Ready', pendingConfirmation: null });
 });
 
-// Handle Alt+Shift+V shortcut: open side panel and tell it to toggle listening.
 chrome.commands.onCommand.addListener(async (command) => {
   if (command !== 'toggle-listening') return;
   try {
@@ -44,7 +45,6 @@ chrome.commands.onCommand.addListener(async (command) => {
     if (tab?.id && chrome.sidePanel?.open) {
       await chrome.sidePanel.open({ tabId: tab.id });
     }
-    // Give the side panel a moment to mount if it was just opened, then signal toggle.
     setTimeout(() => {
       chrome.runtime.sendMessage({ type: 'TOGGLE_LISTENING' }).catch(() => {});
     }, 150);
@@ -53,12 +53,13 @@ chrome.commands.onCommand.addListener(async (command) => {
   }
 });
 
-/**
- * Send a message to the active tab's content script, injecting content.js on demand
- * if the tab was already open before the extension loaded.
- */
-async function sendToActiveTab(payload) {
+async function getActiveTab() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return tab || null;
+}
+
+async function sendToActiveTab(payload) {
+  const tab = await getActiveTab();
   if (!tab?.id) {
     return { ok: false, restricted: false, error: 'No active tab found.' };
   }
@@ -67,7 +68,7 @@ async function sendToActiveTab(payload) {
       ok: false,
       restricted: true,
       url: tab.url,
-      error: 'VoiceNav cannot run on restricted browser pages (such as chrome:// or Chrome Web Store).'
+      error: 'VoiceNav cannot control restricted browser pages (such as chrome:// or Chrome Web Store).'
     };
   }
 
@@ -75,7 +76,6 @@ async function sendToActiveTab(payload) {
     const response = await chrome.tabs.sendMessage(tab.id, payload);
     return { ok: true, tabId: tab.id, url: tab.url, title: tab.title, response };
   } catch (firstErr) {
-    // Content script may not be injected yet (e.g. tab existed before load unpacked).
     try {
       await chrome.scripting.executeScript({
         target: { tabId: tab.id },
@@ -94,21 +94,239 @@ async function sendToActiveTab(payload) {
   }
 }
 
+async function executeBrowserIntent(intent, slots) {
+  const tab = await getActiveTab();
+
+  switch (intent) {
+    case 'new_tab': {
+      await chrome.tabs.create({});
+      return { ok: true, ack: 'Opened new tab', spoken: 'Opened a new tab' };
+    }
+
+    case 'close_tab': {
+      if (!tab?.id) return { ok: false, error: 'No active tab to close', spoken: 'No active tab' };
+      await chrome.tabs.remove(tab.id);
+      return { ok: true, ack: 'Closed current tab', spoken: 'Closed tab' };
+    }
+
+    case 'next_tab':
+    case 'prev_tab': {
+      const tabs = await chrome.tabs.query({ currentWindow: true });
+      if (tabs.length <= 1 || !tab) {
+        return { ok: false, error: 'Only one tab is open', spoken: 'No other tab to switch to' };
+      }
+      const idx = tabs.findIndex((t) => t.id === tab.id);
+      const delta = intent === 'next_tab' ? 1 : -1;
+      const targetTab = tabs[(idx + delta + tabs.length) % tabs.length];
+      await chrome.tabs.update(targetTab.id, { active: true });
+      return {
+        ok: true,
+        ack: `Switched to ${targetTab.title || 'tab'}`,
+        spoken: intent === 'next_tab' ? 'Next tab' : 'Previous tab'
+      };
+    }
+
+    case 'open_url': {
+      if (!slots.url) {
+        return { ok: false, error: 'No URL detected', spoken: 'Which website should I open?' };
+      }
+      if (tab?.id) {
+        await chrome.tabs.update(tab.id, { url: slots.url });
+      } else {
+        await chrome.tabs.create({ url: slots.url });
+      }
+      return { ok: true, ack: `Opening ${slots.url}`, spoken: `Opening ${slots.url}` };
+    }
+
+    case 'zoom_in':
+    case 'zoom_out': {
+      if (!tab?.id) return { ok: false, error: 'No active tab', spoken: 'No active tab' };
+      const currentZoom = await chrome.tabs.getZoom(tab.id);
+      const step = intent === 'zoom_in' ? 0.15 : -0.15;
+      const nextZoom = Math.min(3.0, Math.max(0.3, Math.round((currentZoom + step) * 100) / 100));
+      await chrome.tabs.setZoom(tab.id, nextZoom);
+      const pct = Math.round(nextZoom * 100);
+      return { ok: true, ack: `Zoom set to ${pct}%`, spoken: `Zoom ${pct} percent` };
+    }
+
+    case 'help': {
+      return {
+        ok: true,
+        showHelp: true,
+        commands: INTENTS.map((i) => ({ name: i.name, example: i.examples[0], description: i.description })),
+        ack: 'Displayed command help',
+        spoken: 'Here are the commands you can say'
+      };
+    }
+
+    case 'stop_listening': {
+      return { ok: true, stopListening: true, ack: 'Stopped listening', spoken: 'Stopping voice control' };
+    }
+
+    case 'stop_reading': {
+      return { ok: true, stopReading: true, ack: 'Stopped reading', spoken: '' };
+    }
+
+    default:
+      return null;
+  }
+}
+
+async function processCommandTranscript(text) {
+  const settings = await getSettings();
+  const session = await getSessionState();
+  const norm = normalizeUtterance(text);
+
+  // Check if awaiting confirmation for a destructive action.
+  if (session.pendingConfirmation) {
+    if (/^(?:confirm|yes|proceed|do it|yes please)$/.test(norm)) {
+      const pending = session.pendingConfirmation;
+      await setSessionState({ pendingConfirmation: null });
+      const tabRes = await sendToActiveTab({
+        type: 'EXECUTE_ACTION',
+        command: { ...pending, confirmed: true },
+        options: { scrollRatio: settings.scrollRatio }
+      });
+      return {
+        intent: pending.intent,
+        confidence: 1,
+        slots: pending.slots,
+        source: 'confirmation',
+        ...(tabRes.response || tabRes)
+      };
+    }
+    if (/^(?:cancel|no|abort|stop|never mind)$/.test(norm)) {
+      await setSessionState({ pendingConfirmation: null });
+      return {
+        ok: true,
+        intent: 'cancel',
+        confidence: 1,
+        source: 'confirmation',
+        ack: 'Cancelled destructive action',
+        spoken: 'Action cancelled'
+      };
+    }
+  }
+
+  const classification = classifyRule(text);
+  const slots = extractSlots(text, classification.intent);
+
+  if (classification.intent === 'unknown' || classification.confidence < 0.5) {
+    return {
+      ok: false,
+      intent: 'unknown',
+      confidence: classification.confidence,
+      slots,
+      source: classification.source,
+      error: `Did not understand: "${text}"`,
+      spoken: "Sorry, I didn't understand that command. Say help for options."
+    };
+  }
+
+  // Handle browser/UI-level intents first.
+  const browserRes = await executeBrowserIntent(classification.intent, slots);
+  if (browserRes) {
+    await appendHistory({
+      text,
+      intent: classification.intent,
+      confidence: classification.confidence,
+      ok: browserRes.ok,
+      timestamp: Date.now()
+    });
+    return {
+      intent: classification.intent,
+      confidence: classification.confidence,
+      slots,
+      source: classification.source,
+      ...browserRes
+    };
+  }
+
+  // Forward page-level intents to the active tab content script.
+  const command = {
+    intent: classification.intent,
+    slots,
+    transcript: text,
+    confidence: classification.confidence
+  };
+
+  const tabResult = await sendToActiveTab({
+    type: 'EXECUTE_ACTION',
+    command,
+    options: { scrollRatio: settings.scrollRatio }
+  });
+
+  if (!tabResult.ok) {
+    return {
+      ok: false,
+      restricted: tabResult.restricted,
+      intent: classification.intent,
+      confidence: classification.confidence,
+      slots,
+      source: classification.source,
+      error: tabResult.error,
+      spoken: tabResult.restricted ? 'Cannot run on this browser page' : 'Unable to reach this page'
+    };
+  }
+
+  const pageResp = tabResult.response || { ok: false, error: 'Empty response from page' };
+
+  // Handle fallback search redirect if the page had no search box.
+  if (!pageResp.ok && pageResp.fallbackSearchUrl) {
+    await chrome.tabs.update(tabResult.tabId, { url: pageResp.fallbackSearchUrl });
+    return {
+      ok: true,
+      intent: classification.intent,
+      confidence: classification.confidence,
+      slots,
+      source: classification.source,
+      ack: pageResp.ack,
+      spoken: pageResp.spoken
+    };
+  }
+
+  if (pageResp.needsConfirmation && pageResp.pendingCommand) {
+    await setSessionState({ pendingConfirmation: pageResp.pendingCommand });
+  }
+
+  await appendHistory({
+    text,
+    intent: classification.intent,
+    confidence: classification.confidence,
+    ok: Boolean(pageResp.ok),
+    timestamp: Date.now()
+  });
+
+  return {
+    intent: classification.intent,
+    confidence: classification.confidence,
+    slots,
+    source: classification.source,
+    ...pageResp
+  };
+}
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   (async () => {
     switch (message?.type) {
       case 'VOICE_TRANSCRIPT': {
-        const { text, isFinal, confidence } = message;
+        const { text, isFinal } = message;
         await setSessionState({
           lastTranscript: text || '',
-          lastStatus: isFinal ? `Heard: "${text}"` : 'Listening...'
+          lastStatus: isFinal ? `Command: "${text}"` : 'Listening...'
         });
-        const result = await sendToActiveTab({
-          type: 'SHOW_HEARD_TOAST',
-          text,
-          isFinal,
-          confidence
-        });
+
+        if (!isFinal) {
+          const preview = await sendToActiveTab({
+            type: 'SHOW_HEARD_TOAST',
+            text,
+            isFinal: false
+          });
+          sendResponse(preview);
+          break;
+        }
+
+        const result = await processCommandTranscript(text);
         sendResponse(result);
         break;
       }
@@ -128,17 +346,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         break;
       }
 
-      case 'PING_ACTIVE_TAB': {
-        const result = await sendToActiveTab({ type: 'PING' });
-        sendResponse(result);
-        break;
-      }
-
       default:
         sendResponse({ ok: false, error: `Unknown message type: ${message?.type}` });
     }
   })();
 
-  // Keep message channel open for async response.
   return true;
 });
