@@ -1,5 +1,6 @@
 import { scanDOM, getElementById, getCachedDescriptors } from './dom-scanner.js';
 import { showNumbers, hideNumbers, getOverlayElementId, isOverlayVisible } from './highlighter.js';
+import { rankElementsHybrid } from '../matching/tfidf.js';
 
 const DESTRUCTIVE_PATTERN = /\b(delete\s+account|close\s+account|remove\s+account|delete\s+forever|permanently\s+delete|confirm\s+purchase|place\s+order|complete\s+order|pay\s+now|checkout|buy\s+now|send\s+money|transfer\s+funds)\b/i;
 
@@ -81,21 +82,22 @@ export function rankDescriptorsBasic(query, descriptors) {
 }
 
 function resolveTarget(query, descriptors, options = {}) {
-  const ranker = options.rankElements || rankDescriptorsBasic;
-  const ranked = ranker(query, descriptors);
+  const ranker = options.rankElements || rankElementsHybrid;
+  const ranked = ranker(query, descriptors, options);
   if (!ranked.length) return { status: 'none', matches: [] };
 
   const top = ranked[0];
-  const threshold = options.matchThreshold ?? 0.35;
-  const margin = options.disambiguationMargin ?? 0.06;
+  const threshold = options.matchThreshold ?? 0.30;
+  const margin = options.disambiguationMargin ?? 0.05;
 
   if (top.score < threshold) {
     return { status: 'none', matches: [] };
   }
 
-  // Check if runner-up is very close to top score -> disambiguate
+  // Check if runner-up is very close to top score -> disambiguate (unless top is a unique exact match)
   const closeMatches = ranked.filter((m) => top.score - m.score <= margin && m.score >= threshold).slice(0, 5);
-  if (closeMatches.length > 1 && top.score < 0.98) {
+  const isUniqueExact = top.breakdown?.exact === 1.0 && (ranked[1]?.breakdown?.exact ?? 0) < 1.0;
+  if (closeMatches.length > 1 && !isUniqueExact) {
     return { status: 'ambiguous', matches: closeMatches };
   }
 

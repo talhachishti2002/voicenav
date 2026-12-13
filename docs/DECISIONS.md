@@ -13,3 +13,8 @@ This document records design and implementation choices made during the developm
 ## 3. Non-Persistent Service Worker State
 - **Decision:** Store runtime state (listening status, command history, settings) in `chrome.storage.session` and `chrome.storage.local` rather than in-memory globals.
 - **Rationale:** MV3 service workers terminate when idle; storing state in Chrome storage ensures continuity across worker restarts.
+
+## 4. Hybrid Element Matching Weights
+- **Decision:** Combine four lexical/phonetic signals using configurable weights: `exact: 0.30`, `fuzzy: 0.30` (Jaro-Winkler + Levenshtein + token overlap), `phonetic: 0.15` (normalized American Soundex), and `tfidf: 0.25` (TF-IDF cosine similarity).
+- **Rationale:** Pure exact matching fails on minor ASR errors (`"sine up"`, `"setings"`), while pure fuzzy matching misses multi-word `aria-label` descriptions where TF-IDF excels. Soundex catches homophone errors from Web Speech API.
+
