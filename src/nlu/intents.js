@@ -135,6 +135,24 @@ export const INTENTS = [
     description: 'Stop voice recognition.',
     slots: [],
     examples: ['stop listening', 'turn off mic', 'pause listening', 'goodbye voicenav']
+  },
+  {
+    name: 'show_numbers',
+    description: 'Display numbered overlay badges on visible actionable elements.',
+    slots: [],
+    examples: ['show numbers', 'number elements', 'show labels', 'display numbers']
+  },
+  {
+    name: 'hide_numbers',
+    description: 'Remove numbered overlay badges from the page.',
+    slots: [],
+    examples: ['hide numbers', 'clear numbers', 'remove labels', 'close numbers']
+  },
+  {
+    name: 'focus',
+    description: 'Focus an input field or named control without clicking a link.',
+    slots: ['target'],
+    examples: ['focus search box', 'focus email field', 'go to search bar']
   }
 ];
 

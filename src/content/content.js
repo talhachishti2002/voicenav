@@ -1,20 +1,32 @@
 /**
  * VoiceNav Content Script Entry Point (MV3 classic script wrapper).
- * Lazily imports ES modules (actions.js, and in later phases dom-scanner.js / highlighter.js)
- * via chrome.runtime.getURL so core logic remains standard ES modules testable in Node.
+ * Lazily imports ES modules (actions.js, dom-scanner.js, highlighter.js)
+ * via chrome.runtime.getURL and watches SPA DOM mutations with debouncing.
  */
 (() => {
   if (window.__voiceNavInjected) return;
   window.__voiceNavInjected = true;
 
   let toastTimer = null;
-  let actionsModulePromise = null;
+  let modulesPromise = null;
+  let observerStarted = false;
 
-  function loadActions() {
-    if (!actionsModulePromise) {
-      actionsModulePromise = import(chrome.runtime.getURL('src/content/actions.js'));
+  async function loadModules() {
+    if (!modulesPromise) {
+      modulesPromise = Promise.all([
+        import(chrome.runtime.getURL('src/content/actions.js')),
+        import(chrome.runtime.getURL('src/content/dom-scanner.js')),
+        import(chrome.runtime.getURL('src/content/highlighter.js'))
+      ]).then(([actions, scanner, highlighter]) => ({ actions, scanner, highlighter }));
     }
-    return actionsModulePromise;
+    const mods = await modulesPromise;
+    if (!observerStarted) {
+      observerStarted = true;
+      mods.scanner.observeDOMChanges(document, () => {
+        mods.scanner.scanDOM(document);
+      }, 450);
+    }
+    return mods;
   }
 
   function ensureToastElement() {
@@ -78,20 +90,34 @@
 
     if (message?.type === 'SHOW_HEARD_TOAST') {
       const label = message.isFinal ? `Heard: ${message.text}` : `Listening: ${message.text}`;
-      showToast(label, message.isFinal ? 'info' : 'info');
+      showToast(label, 'info');
       sendResponse({ ok: true, ack: `Displayed "${message.text}"` });
       return false;
+    }
+
+    if (message?.type === 'SCAN_DOM') {
+      (async () => {
+        try {
+          const { scanner } = await loadModules();
+          const descriptors = scanner.scanDOM(document);
+          const sections = scanner.scanSections(document);
+          sendResponse({ ok: true, descriptors, sections, cacheVersion: scanner.getCacheVersion() });
+        } catch (err) {
+          sendResponse({ ok: false, error: err.message });
+        }
+      })();
+      return true;
     }
 
     if (message?.type === 'EXECUTE_ACTION') {
       (async () => {
         try {
-          const actions = await loadActions();
+          const { actions } = await loadModules();
           const result = actions.executePageAction(message.command, message.options || {});
           const toastMsg = result.ok
             ? (result.ack || `Executed ${message.command.intent}`)
             : (result.error || result.spoken || 'Action failed');
-          showToast(toastMsg, result.needsConfirmation ? 'warning' : (result.ok ? 'success' : 'error'));
+          showToast(toastMsg, (result.needsConfirmation || result.disambiguation) ? 'warning' : (result.ok ? 'success' : 'error'));
           sendResponse(result);
         } catch (err) {
           showToast(`Error: ${err.message}`, 'error');

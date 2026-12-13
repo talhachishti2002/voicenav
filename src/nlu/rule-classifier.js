@@ -138,6 +138,27 @@ const RULE_TABLE = [
       { re: /^(?:help|help\s+me|what\s+can\s+i\s+say|show\s+commands|list\s+commands|commands)$/, score: 0.95 }
     ]
   },
+  // Numbered overlays
+  {
+    intent: 'show_numbers',
+    patterns: [
+      { re: /^(?:show|display|turn on)\s+(?:the\s+)?(?:numbers|labels|badges|overlays|hints)$/, score: 0.96 },
+      { re: /^(?:number\s+(?:elements|links|buttons)|label\s+page)$/, score: 0.92 }
+    ]
+  },
+  {
+    intent: 'hide_numbers',
+    patterns: [
+      { re: /^(?:hide|clear|remove|close|turn off)\s+(?:the\s+)?(?:numbers|labels|badges|overlays|hints)$/, score: 0.96 }
+    ]
+  },
+  // Focus field
+  {
+    intent: 'focus',
+    patterns: [
+      { re: /^focus\s+(?:on\s+)?(?:the\s+)?(.+)$/, score: 0.93 }
+    ]
+  },
   // Submit / press enter
   {
     intent: 'submit',

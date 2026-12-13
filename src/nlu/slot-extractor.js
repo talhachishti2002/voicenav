@@ -130,6 +130,12 @@ export function extractSlots(transcript, intent) {
       break;
     }
 
+    case 'focus': {
+      const m = norm.match(/^focus\s+(?:on\s+)?(?:the\s+)?(.+)$/);
+      slots.target = (m ? m[1] : norm).replace(/\s+(?:field|box|input)$/i, '').trim() || null;
+      break;
+    }
+
     case 'click': {
       const m = norm.match(/^(?:click|tap|press|select|choose|hit|activate|open)\s+(?:on\s+)?(?:the\s+)?(.+)$/);
       let target = (m ? m[1] : norm)

@@ -1,8 +1,5 @@
-/**
- * Page-level action execution module.
- * Designed as an ES module so it can be unit-tested in Node and dynamically
- * imported by the MV3 content script.
- */
+import { scanDOM, getElementById, getCachedDescriptors } from './dom-scanner.js';
+import { showNumbers, hideNumbers, getOverlayElementId, isOverlayVisible } from './highlighter.js';
 
 const DESTRUCTIVE_PATTERN = /\b(delete\s+account|close\s+account|remove\s+account|delete\s+forever|permanently\s+delete|confirm\s+purchase|place\s+order|complete\s+order|pay\s+now|checkout|buy\s+now|send\s+money|transfer\s+funds)\b/i;
 
@@ -35,17 +32,10 @@ export function setInputValue(el, value) {
   return true;
 }
 
-function isVisibleSimple(el) {
-  if (!el || typeof el.getBoundingClientRect !== 'function') return false;
-  const style = globalThis.getComputedStyle ? getComputedStyle(el) : null;
-  if (style && (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0')) {
-    return false;
+function getElementLabel(el, desc = null) {
+  if (desc) {
+    return desc.text || desc.ariaLabel || desc.labelText || desc.placeholder || desc.title || desc.alt || desc.name || '';
   }
-  const rect = el.getBoundingClientRect();
-  return rect.width > 0 && rect.height > 0;
-}
-
-function getElementLabel(el) {
   return [
     el.innerText,
     el.textContent,
@@ -61,47 +51,66 @@ function getElementLabel(el) {
     .trim();
 }
 
-function findBasicTargetElement(targetText) {
-  if (!targetText || typeof document === 'undefined') return null;
-  const query = targetText.toLowerCase().trim();
-  const candidates = Array.from(
-    document.querySelectorAll('a, button, input, textarea, select, [role="button"], [role="link"]')
-  ).filter(isVisibleSimple);
+/**
+ * Baseline Phase 3 substring ranker over scanned DOM descriptors.
+ * Replaced/augmented by Phase 4 hybrid fuzzy+TF-IDF and Phase 6 embeddings when passed via options.rankElements.
+ */
+export function rankDescriptorsBasic(query, descriptors) {
+  const q = (query || '').toLowerCase().trim();
+  if (!q) return [];
 
-  let best = null;
-  let bestScore = 0;
+  const scored = [];
+  for (const desc of descriptors) {
+    const label = (desc.text || desc.ariaLabel || desc.labelText || desc.placeholder || desc.searchableText || '').toLowerCase();
+    const hay = desc.searchableText || label;
+    if (!hay) continue;
 
-  for (const el of candidates) {
-    const label = getElementLabel(el).toLowerCase();
-    if (!label) continue;
-    if (label === query) return { element: el, label: getElementLabel(el), score: 1 };
-    if (label.includes(query) && 0.85 > bestScore) {
-      best = el;
-      bestScore = 0.85;
-    } else if (query.includes(label) && label.length >= 3 && 0.7 > bestScore) {
-      best = el;
-      bestScore = 0.7;
+    let score = 0;
+    if (label === q) score = 1.0;
+    else if (label.startsWith(q)) score = 0.9;
+    else if (hay.includes(q)) score = 0.8;
+    else if (q.includes(label) && label.length >= 3) score = 0.7;
+
+    if (score > 0) {
+      scored.push({ descriptor: desc, score: desc.inViewport ? score : score * 0.92 });
     }
   }
-  return best ? { element: best, label: getElementLabel(best), score: bestScore } : null;
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored;
 }
 
-function findSearchInput() {
-  if (typeof document === 'undefined') return null;
-  const selectors = [
-    'input[type="search"]',
-    '[role="searchbox"]',
-    'input[name="q"]',
-    'input[name="search"]',
-    'input[name="search_query"]',
-    'input[aria-label*="search" i]',
-    'input[placeholder*="search" i]',
-    'textarea[name="q"]',
-    'textarea[aria-label*="search" i]'
-  ];
-  for (const sel of selectors) {
-    const matches = Array.from(document.querySelectorAll(sel)).filter(isVisibleSimple);
-    if (matches.length > 0) return matches[0];
+function resolveTarget(query, descriptors, options = {}) {
+  const ranker = options.rankElements || rankDescriptorsBasic;
+  const ranked = ranker(query, descriptors);
+  if (!ranked.length) return { status: 'none', matches: [] };
+
+  const top = ranked[0];
+  const threshold = options.matchThreshold ?? 0.35;
+  const margin = options.disambiguationMargin ?? 0.06;
+
+  if (top.score < threshold) {
+    return { status: 'none', matches: [] };
+  }
+
+  // Check if runner-up is very close to top score -> disambiguate
+  const closeMatches = ranked.filter((m) => top.score - m.score <= margin && m.score >= threshold).slice(0, 5);
+  if (closeMatches.length > 1 && top.score < 0.98) {
+    return { status: 'ambiguous', matches: closeMatches };
+  }
+
+  return { status: 'clear', match: top, matches: ranked.slice(0, 3) };
+}
+
+function findSearchInput(descriptors) {
+  const candidates = descriptors.filter((d) =>
+    (d.tag === 'input' || d.tag === 'textarea' || d.role === 'searchbox') &&
+    (d.type === 'search' ||
+      d.role === 'searchbox' ||
+      /\bsearch\b|\bquery\b|^q$/i.test(`${d.name} ${d.placeholder} ${d.ariaLabel} ${d.labelText}`))
+  );
+  if (candidates.length > 0) {
+    return getElementById(candidates[0].id);
   }
   return null;
 }
@@ -119,6 +128,7 @@ function extractReadablePageText(maxChars = 2500) {
 export function executePageAction(command, options = {}) {
   const { intent, slots = {}, confirmed = false } = command;
   const scrollRatio = options.scrollRatio ?? 0.8;
+  const overlayColor = options.overlayColor || '#2563eb';
 
   switch (intent) {
     case 'scroll_down': {
@@ -162,30 +172,136 @@ export function executePageAction(command, options = {}) {
       return { ok: true, spoken: 'Reloading page', ack: 'Reloaded page' };
     }
 
+    case 'show_numbers': {
+      const descriptors = scanDOM(document);
+      const count = showNumbers(descriptors, { color: overlayColor, onlyInViewport: true });
+      return {
+        ok: count > 0,
+        spoken: count > 0 ? `Showing ${count} numbered elements` : 'No visible elements found',
+        ack: `Displayed ${count} numbered badges`
+      };
+    }
+
+    case 'hide_numbers': {
+      const removed = hideNumbers();
+      return {
+        ok: true,
+        spoken: removed ? 'Hid numbers' : 'No numbers shown',
+        ack: removed ? 'Cleared numbered overlays' : 'No overlay active'
+      };
+    }
+
     case 'click': {
-      const match = findBasicTargetElement(slots.target);
-      if (!match) {
+      // 1. Click by overlay badge number or explicit numeric ID
+      if (slots.number != null && (!slots.target || /^(?:number|item|#)?\s*\d+$/.test(slots.target))) {
+        if (!getCachedDescriptors().length) {
+          scanDOM(document);
+        }
+        const targetId = isOverlayVisible()
+          ? getOverlayElementId(slots.number)
+          : slots.number;
+        const el = targetId ? getElementById(targetId) : null;
+        if (!el) {
+          return {
+            ok: false,
+            spoken: `Number ${slots.number} not found`,
+            error: `No element for number ${slots.number}`
+          };
+        }
+        const label = getElementLabel(el);
+        if (!confirmed && isDestructiveAction(label)) {
+          return {
+            ok: false,
+            needsConfirmation: true,
+            pendingCommand: command,
+            spoken: `Warning: "${label.slice(0, 40)}" looks destructive. Say confirm or cancel.`,
+            error: `Confirmation required for "${label.slice(0, 40)}"`
+          };
+        }
+        hideNumbers();
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.click();
+        return {
+          ok: true,
+          spoken: `Clicked number ${slots.number}`,
+          ack: `Clicked #${slots.number} ("${label.slice(0, 40)}")`
+        };
+      }
+
+      // 2. Click by spoken target text
+      const descriptors = scanDOM(document);
+      const resolved = resolveTarget(slots.target, descriptors, options);
+
+      if (resolved.status === 'none') {
         return {
           ok: false,
           spoken: `I could not find ${slots.target || 'that element'}`,
           error: `No element matched "${slots.target || ''}"`
         };
       }
-      if (!confirmed && isDestructiveAction(match.label)) {
+
+      if (resolved.status === 'ambiguous') {
+        const matchDescriptors = resolved.matches.map((m) => m.descriptor);
+        const count = showNumbers(matchDescriptors, { color: overlayColor, onlyInViewport: false });
+        return {
+          ok: false,
+          disambiguation: true,
+          matches: matchDescriptors,
+          spoken: `I found ${count} matches. Say click number 1 through ${count}.`,
+          error: `Ambiguous target "${slots.target}": ${count} close matches highlighted`
+        };
+      }
+
+      const bestDesc = resolved.match.descriptor;
+      const el = getElementById(bestDesc.id);
+      if (!el) {
+        return { ok: false, spoken: 'Target element is no longer on the page', error: 'Stale element' };
+      }
+
+      const label = getElementLabel(el, bestDesc);
+      if (!confirmed && isDestructiveAction(label)) {
         return {
           ok: false,
           needsConfirmation: true,
           pendingCommand: command,
-          spoken: `Warning: "${match.label.slice(0, 40)}" looks destructive. Say confirm to proceed or cancel.`,
-          error: `Confirmation required for "${match.label.slice(0, 40)}"`
+          spoken: `Warning: "${label.slice(0, 40)}" looks destructive. Say confirm or cancel.`,
+          error: `Confirmation required for "${label.slice(0, 40)}"`
         };
       }
-      match.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      match.element.click();
+
+      hideNumbers();
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.click();
       return {
         ok: true,
-        spoken: `Clicked ${slots.target || match.label.slice(0, 30)}`,
-        ack: `Clicked "${match.label.slice(0, 50)}"`
+        spoken: `Clicked ${slots.target || label.slice(0, 30)}`,
+        ack: `Clicked "${label.slice(0, 50)}" (score ${resolved.match.score.toFixed(2)})`
+      };
+    }
+
+    case 'focus': {
+      const descriptors = scanDOM(document);
+      const inputDescriptors = descriptors.filter((d) =>
+        ['input', 'textarea', 'select'].includes(d.tag) || d.role === 'searchbox'
+      );
+      const pool = inputDescriptors.length ? inputDescriptors : descriptors;
+      const resolved = resolveTarget(slots.target, pool, options);
+      const bestDesc = resolved.match?.descriptor || resolved.matches?.[0]?.descriptor;
+      const el = bestDesc ? getElementById(bestDesc.id) : null;
+      if (!el) {
+        return {
+          ok: false,
+          spoken: `I could not find ${slots.target || 'that field'}`,
+          error: `No field matched "${slots.target || ''}"`
+        };
+      }
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.focus();
+      const label = getElementLabel(el, bestDesc);
+      return {
+        ok: true,
+        spoken: `Focused ${label || slots.target}`,
+        ack: `Focused "${label.slice(0, 40)}"`
       };
     }
 
@@ -195,15 +311,25 @@ export function executePageAction(command, options = {}) {
         return { ok: false, spoken: 'What should I type?', error: 'No text to type' };
       }
       let targetEl = null;
+      const descriptors = scanDOM(document);
       if (slots.target) {
-        targetEl = findBasicTargetElement(slots.target)?.element || null;
+        const inputDescriptors = descriptors.filter((d) =>
+          ['input', 'textarea', 'select'].includes(d.tag) || d.role === 'searchbox'
+        );
+        const resolved = resolveTarget(slots.target, inputDescriptors.length ? inputDescriptors : descriptors, options);
+        const bestDesc = resolved.match?.descriptor || resolved.matches?.[0]?.descriptor;
+        if (bestDesc) targetEl = getElementById(bestDesc.id);
       }
       if (!targetEl) {
         const active = document.activeElement;
         if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
           targetEl = active;
         } else {
-          targetEl = findSearchInput() || document.querySelector('input:not([type="hidden"]), textarea');
+          targetEl = findSearchInput(descriptors);
+          if (!targetEl) {
+            const firstInput = descriptors.find((d) => d.tag === 'input' || d.tag === 'textarea');
+            if (firstInput) targetEl = getElementById(firstInput.id);
+          }
         }
       }
       if (!targetEl) {
@@ -224,7 +350,8 @@ export function executePageAction(command, options = {}) {
       if (!query) {
         return { ok: false, spoken: 'What would you like to search for?', error: 'Empty search query' };
       }
-      const searchInput = findSearchInput();
+      const descriptors = scanDOM(document);
+      const searchInput = findSearchInput(descriptors);
       if (!searchInput) {
         return {
           ok: false,
@@ -241,8 +368,8 @@ export function executePageAction(command, options = {}) {
           searchInput.form.submit();
         }
       } else {
-        searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }));
-        searchInput.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', bubbles: true }));
+        searchInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+        searchInput.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
       }
       return { ok: true, spoken: `Searching for ${query}`, ack: `Searched for "${query}"` };
     }
@@ -251,6 +378,11 @@ export function executePageAction(command, options = {}) {
       const active = document.activeElement;
       const form = active?.form || document.querySelector('form');
       if (!form) {
+        if (active && active !== document.body) {
+          active.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+          active.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+          return { ok: true, spoken: 'Pressed enter', ack: 'Dispatched Enter key' };
+        }
         return { ok: false, spoken: 'No form found to submit', error: 'No form found' };
       }
       const submitBtn = form.querySelector('button[type="submit"], input[type="submit"], button:not([type])');

@@ -6,8 +6,8 @@ import { classifyRule, normalizeUtterance } from '../src/nlu/rule-classifier.js'
 import { extractSlots, normalizeUrlSlot } from '../src/nlu/slot-extractor.js';
 import { isDestructiveAction } from '../src/content/actions.js';
 
-test('all 22 core v1 intents are defined with descriptions and examples', () => {
-  assert.equal(INTENTS.length, 22);
+test('all core intents are defined with descriptions and examples', () => {
+  assert.ok(INTENTS.length >= 25);
   for (const intent of INTENTS) {
     assert.ok(intent.name);
     assert.ok(intent.description.length > 5);
@@ -43,7 +43,10 @@ test('rule classifier handles all 22 core intents accurately', () => {
     ['zoom in', 'zoom_in'],
     ['zoom out', 'zoom_out'],
     ['what can I say', 'help'],
-    ['stop listening', 'stop_listening']
+    ['stop listening', 'stop_listening'],
+    ['show numbers', 'show_numbers'],
+    ['hide numbers', 'hide_numbers'],
+    ['focus search box', 'focus']
   ];
 
   for (const [utterance, expected] of cases) {
