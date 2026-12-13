@@ -23,3 +23,11 @@ test('undo intent classifies properly', () => {
   assert.equal(classifyRule('undo').intent, 'undo');
   assert.equal(classifyRule('undo last scroll').intent, 'undo');
 });
+
+test('go to page-element routes to click while domains route to open_url', () => {
+  assert.equal(classifyRule('go to login').intent, 'click');
+  assert.equal(classifyRule('open shopping cart').intent, 'click');
+  assert.equal(classifyRule('go to youtube.com').intent, 'open_url');
+  assert.equal(classifyRule('open github').intent, 'open_url');
+  assert.equal(classifyRule('click search').intent, 'click');
+});

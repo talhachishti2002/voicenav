@@ -13,12 +13,12 @@
         <img src="../../assets/icons/icon32.png" alt="VoiceNav icon" class="vn-logo" />
         <div>
           <h1>VoiceNav</h1>
-          <p class="vn-subtitle">AI Voice Web Navigation</p>
+          <p id="ai-mode-label" class="vn-subtitle">Local AI Engine</p>
         </div>
       </div>
       <div class="vn-header-actions">
         <button id="help-btn" class="vn-icon-btn" type="button" title="Commands Help" aria-label="Show Command Cheat Sheet" aria-expanded="false">?</button>
-        <button id="open-options-btn" class="vn-icon-btn" type="button" title="Settings" aria-label="Open VoiceNav Settings">⚙</button>
+        <button id="open-options-btn" class="vn-icon-btn" type="button" title="Settings &amp; High-Level LLM" aria-label="Open VoiceNav Settings">⚙</button>
         <span id="status-badge" class="vn-badge vn-badge-idle" role="status" aria-live="polite">Idle</span>
       </div>
     </header>
@@ -32,7 +32,7 @@
       <div class="vn-inline-controls">
         <label class="vn-toggle">
           <input type="checkbox" id="tts-toggle" checked />
-          <span>Voice feedback (TTS)</span>
+          <span>Voice feedback</span>
         </label>
         <label class="vn-toggle">
           <input type="checkbox" id="embeddings-toggle" />
@@ -46,7 +46,7 @@
       <input
         id="manual-cmd-input"
         type="text"
-        placeholder="Type a command (e.g., scroll down, click login)..."
+        placeholder="Type or speak any command (e.g., scroll down, click sign in)..."
         aria-label="Manual command input"
       />
       <button type="submit" class="vn-send-btn">Run</button>
@@ -58,7 +58,7 @@
         <span id="confidence-pill" class="vn-pill">—</span>
       </div>
       <div id="transcript-box" class="vn-transcript" aria-live="polite">
-        <span class="vn-placeholder">Press Start Listening and speak a command...</span>
+        <span class="vn-placeholder">Press Start Listening and speak clearly...</span>
       </div>
       <div id="intent-meta" class="vn-intent-meta"></div>
     </section>

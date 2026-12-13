@@ -1,10 +1,10 @@
 import { createLogger } from '../utils/logger.js';
-import { getSessionState, setSessionState, getSettings, appendHistory } from '../utils/storage.js';
+import { getSessionState, setSessionState, getSettings, appendHistory, getHistory } from '../utils/storage.js';
 import { classifyRule, normalizeUtterance } from '../nlu/rule-classifier.js';
 import { classifyML } from '../nlu/ml-classifier.js';
 import { extractSlots } from '../nlu/slot-extractor.js';
 import { INTENTS } from '../nlu/intents.js';
-import { planWithLLM, isMultiStepCommand } from '../nlu/llm-fallback.js';
+import { planWithLLM, isComplexOrConversationalCommand } from '../nlu/llm-fallback.js';
 
 const log = createLogger('SW');
 let mlModelPromise = null;
@@ -22,22 +22,28 @@ async function loadMLModel() {
 }
 
 /**
- * Primary NLU pipeline: ML classifier -> Rule classifier fallback.
+ * Calibrated NLU Cascade:
+ * 1. High-precision structural rules (confidence >= 0.85) run first so ML softmax
+ *    cannot hijack explicit commands like "click search" or "type hello".
+ * 2. Multinomial Naive Bayes runs next, gated by confidence >= 0.60 and margin >= 0.20.
+ * 3. Lower-confidence rule patterns act as final local fallback.
  */
 export async function classifyUtterance(text) {
+  const ruleRes = classifyRule(text);
+  if (ruleRes.intent !== 'unknown' && ruleRes.confidence >= 0.85) {
+    return ruleRes;
+  }
+
   const model = await loadMLModel();
   if (model) {
     const mlRes = classifyML(text, model, 'naive_bayes');
-    if (mlRes.intent !== 'unknown' && mlRes.confidence >= 0.45) {
+    const margin = mlRes.margin ?? 0;
+    if (mlRes.intent !== 'unknown' && mlRes.confidence >= 0.60 && margin >= 0.20) {
       return mlRes;
     }
-    const ruleRes = classifyRule(text);
-    if (ruleRes.intent !== 'unknown' && ruleRes.confidence >= 0.5) {
-      return ruleRes;
-    }
-    return mlRes.confidence >= ruleRes.confidence ? mlRes : ruleRes;
   }
-  return classifyRule(text);
+
+  return ruleRes;
 }
 
 const RESTRICTED_PREFIXES = [
@@ -61,34 +67,43 @@ export function isRestrictedUrl(url) {
   return false;
 }
 
-if (chrome.sidePanel?.setPanelBehavior) {
+if (typeof chrome !== 'undefined' && chrome.sidePanel?.setPanelBehavior) {
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch((err) => {
     log.warn('Failed to set side panel behavior:', err.message);
   });
 }
 
-chrome.runtime.onInstalled.addListener(async (details) => {
-  log.info('Extension installed/updated:', details.reason);
-  await setSessionState({ listening: false, lastStatus: 'Ready', pendingConfirmation: null });
-});
+if (typeof chrome !== 'undefined' && chrome.runtime?.onInstalled) {
+  chrome.runtime.onInstalled.addListener(async (details) => {
+    log.info('Extension installed/updated:', details.reason);
+    await setSessionState({ listening: false, lastStatus: 'Ready', pendingConfirmation: null });
+  });
+}
 
-chrome.commands.onCommand.addListener(async (command) => {
-  if (command !== 'toggle-listening') return;
-  try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (tab?.id && chrome.sidePanel?.open) {
-      await chrome.sidePanel.open({ tabId: tab.id });
+if (typeof chrome !== 'undefined' && chrome.commands?.onCommand) {
+  chrome.commands.onCommand.addListener(async (command) => {
+    if (command !== 'toggle-listening') return;
+    try {
+      const tab = await getActiveTab();
+      if (tab?.id && chrome.sidePanel?.open) {
+        await chrome.sidePanel.open({ tabId: tab.id });
+      }
+      setTimeout(() => {
+        chrome.runtime.sendMessage({ type: 'TOGGLE_LISTENING' }).catch(() => {});
+      }, 150);
+    } catch (err) {
+      log.warn('Command handler error:', err.message);
     }
-    setTimeout(() => {
-      chrome.runtime.sendMessage({ type: 'TOGGLE_LISTENING' }).catch(() => {});
-    }, 150);
-  } catch (err) {
-    log.warn('Command handler error:', err.message);
-  }
-});
+  });
+}
 
 async function getActiveTab() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  let tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+  let tab = tabs.find((t) => t.url && !t.url.startsWith('chrome-extension://')) || tabs[0];
+  if (!tab || tab.url?.startsWith('chrome-extension://')) {
+    const fallbackTabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    tab = fallbackTabs.find((t) => t.url && !t.url.startsWith('chrome-extension://')) || fallbackTabs[0] || tab;
+  }
   return tab || null;
 }
 
@@ -134,7 +149,7 @@ async function executeBrowserIntent(intent, slots) {
   switch (intent) {
     case 'new_tab': {
       await chrome.tabs.create({});
-      return { ok: true, ack: 'Opened new tab', spoken: 'Opened a new tab' };
+      return { ok: true, ack: 'Opened new tab', spoken: 'Opened new tab' };
     }
 
     case 'close_tab': {
@@ -147,7 +162,7 @@ async function executeBrowserIntent(intent, slots) {
     case 'prev_tab': {
       const tabs = await chrome.tabs.query({ currentWindow: true });
       if (tabs.length <= 1 || !tab) {
-        return { ok: false, error: 'Only one tab is open', spoken: 'No other tab to switch to' };
+        return { ok: false, error: 'Only one tab is open', spoken: 'No other tab' };
       }
       const idx = tabs.findIndex((t) => t.id === tab.id);
       const delta = intent === 'next_tab' ? 1 : -1;
@@ -200,12 +215,12 @@ async function executeBrowserIntent(intent, slots) {
         contextHint,
         commands: INTENTS.map((i) => ({ name: i.name, example: i.examples[0], description: i.description })),
         ack: 'Displayed command help',
-        spoken: `Here are available commands. ${contextHint}`
+        spoken: contextHint
       };
     }
 
     case 'stop_listening': {
-      return { ok: true, stopListening: true, ack: 'Stopped listening', spoken: 'Stopping voice control' };
+      return { ok: true, stopListening: true, ack: 'Stopped listening', spoken: 'Paused' };
     }
 
     case 'stop_reading': {
@@ -215,6 +230,12 @@ async function executeBrowserIntent(intent, slots) {
     default:
       return null;
   }
+}
+
+function hasLlmConfigured(settings) {
+  if (!settings?.llmEnabled) return false;
+  if (settings.llmProvider === 'ollama') return true;
+  return Boolean(settings.llmApiKey?.trim());
 }
 
 async function executeLLMPlan(text, settings) {
@@ -229,10 +250,22 @@ async function executeLLMPlan(text, settings) {
   }
 
   const descriptors = scanRes.response?.descriptors || [];
+  const sections = scanRes.response?.sections || [];
+  const recentHistory = await getHistory();
+
   const llmRes = await planWithLLM(text, descriptors, {
     provider: settings.llmProvider || 'gemini',
-    apiKey: settings.llmApiKey,
-    timeoutMs: 10000
+    model: settings.llmModel || '',
+    endpoint: settings.llmEndpoint || '',
+    apiKey: settings.llmApiKey || '',
+    timeoutMs: 15000,
+    pageContext: {
+      url: scanRes.response?.pageUrl || scanRes.url,
+      title: scanRes.response?.pageTitle || scanRes.title,
+      sections,
+      pageSnippet: scanRes.response?.pageSnippet || '',
+      recentHistory
+    }
   });
 
   if (!llmRes.ok) {
@@ -240,13 +273,31 @@ async function executeLLMPlan(text, settings) {
   }
 
   const stepLogs = [];
-  let lastSpoken = 'Done';
+  let lastSpoken = llmRes.plan.reply || 'Done';
+  let textToRead = '';
 
   for (const act of llmRes.plan.actions) {
-    if (act.type === 'open_url') {
-      await chrome.tabs.update(scanRes.tabId, { url: act.url });
-      stepLogs.push(`Opened ${act.url}`);
-      lastSpoken = `Opening ${act.url}`;
+    if (act.type === 'speak_answer') {
+      lastSpoken = act.text;
+      stepLogs.push(act.text);
+      continue;
+    }
+
+    // Check browser-level intents first
+    const browserRes = await executeBrowserIntent(act.type, { url: act.url || null });
+    if (browserRes) {
+      if (!browserRes.ok) {
+        return {
+          ok: false,
+          intent: 'llm_agent',
+          confidence: 1,
+          source: `llm-${llmRes.provider}`,
+          error: browserRes.error,
+          spoken: browserRes.spoken
+        };
+      }
+      stepLogs.push(browserRes.ack);
+      if (browserRes.spoken) lastSpoken = browserRes.spoken;
       continue;
     }
 
@@ -257,11 +308,12 @@ async function executeLLMPlan(text, settings) {
           : act.type,
       slots: {
         text: act.text || null,
-        target: null,
+        target: act.target || null,
         url: act.url || null,
         direction: act.direction || null
       },
       resolvedElementId: act.id,
+      resolvedSectionId: act.sectionId,
       transcript: text,
       confidence: 1
     };
@@ -278,7 +330,7 @@ async function executeLLMPlan(text, settings) {
       return {
         ok: false,
         needsConfirmation: true,
-        intent: 'llm_plan',
+        intent: 'llm_agent',
         confidence: 1,
         source: `llm-${llmRes.provider}`,
         error: resp.error,
@@ -289,20 +341,21 @@ async function executeLLMPlan(text, settings) {
     if (!resp.ok) {
       return {
         ok: false,
-        intent: 'llm_plan',
+        intent: 'llm_agent',
         confidence: 1,
         source: `llm-${llmRes.provider}`,
         error: resp.error || 'LLM step failed',
-        spoken: resp.spoken || 'One of the planned steps failed'
+        spoken: resp.spoken || 'Step failed'
       };
     }
+    if (resp.textToRead) textToRead = resp.textToRead;
     stepLogs.push(resp.ack || act.type);
-    if (resp.spoken) lastSpoken = resp.spoken;
+    if (resp.spoken && !llmRes.plan.reply) lastSpoken = resp.spoken;
   }
 
   await appendHistory({
     text,
-    intent: 'llm_plan',
+    intent: 'llm_agent',
     confidence: 1,
     ok: true,
     timestamp: Date.now()
@@ -310,11 +363,12 @@ async function executeLLMPlan(text, settings) {
 
   return {
     ok: true,
-    intent: 'llm_plan',
+    intent: 'llm_agent',
     confidence: 1,
-    source: `llm-${llmRes.provider}`,
+    source: `${llmRes.provider}:${llmRes.model}`,
     ack: stepLogs.join(' → '),
-    spoken: lastSpoken
+    spoken: lastSpoken,
+    textToRead
   };
 }
 
@@ -323,7 +377,7 @@ async function processCommandTranscript(text) {
   const session = await getSessionState();
   const norm = normalizeUtterance(text);
 
-  // Check if awaiting confirmation for a destructive action.
+  // 1. Pending destructive confirmation always takes top priority.
   if (session.pendingConfirmation) {
     if (/^(?:confirm|yes|proceed|do it|yes please)$/.test(norm)) {
       const pending = session.pendingConfirmation;
@@ -349,24 +403,35 @@ async function processCommandTranscript(text) {
         confidence: 1,
         source: 'confirmation',
         ack: 'Cancelled destructive action',
-        spoken: 'Action cancelled'
+        spoken: 'Cancelled'
       };
     }
   }
 
-  // Optional LLM planner for multi-step commands when enabled with a key.
-  if (settings.llmEnabled && settings.llmApiKey && isMultiStepCommand(text)) {
+  // Instant safety/mic controls never wait on remote LLM latency
+  const quickRule = classifyRule(text);
+  if (['stop_listening', 'stop_reading'].includes(quickRule.intent) && quickRule.confidence >= 0.85) {
+    const browserRes = await executeBrowserIntent(quickRule.intent, {});
+    return { intent: quickRule.intent, confidence: quickRule.confidence, source: 'rule', ...browserRes };
+  }
+
+  const llmReady = hasLlmConfigured(settings);
+  const llmMode = settings.llmMode || 'smart';
+
+  // 2. High-Level LLM Agent routing ("always", or "smart" for complex/natural/non-trivial commands)
+  if (llmReady && (llmMode === 'always' || (llmMode === 'smart' && (isComplexOrConversationalCommand(text) || quickRule.confidence < 0.85)))) {
     const llmPlanResult = await executeLLMPlan(text, settings);
     if (!llmPlanResult.fallbackToLocal) {
       return llmPlanResult;
     }
-    log.warn('Multi-step LLM plan fell back to local NLU:', llmPlanResult.error);
+    log.warn('LLM agent fell back to local NLU:', llmPlanResult.error);
   }
 
+  // 3. Local NLU Cascade (Rules -> Calibrated Naive Bayes)
   const classification = await classifyUtterance(text);
   const slots = extractSlots(text, classification.intent);
 
-  if (classification.intent === 'unknown' || classification.confidence < 0.45) {
+  if (classification.intent === 'unknown' || classification.confidence < 0.5) {
     if (settings.embeddingsEnabled) {
       return {
         ok: false,
@@ -377,12 +442,19 @@ async function processCommandTranscript(text) {
         source: classification.source
       };
     }
-    if (settings.llmEnabled && settings.llmApiKey) {
+    if (llmReady) {
       const llmFallbackResult = await executeLLMPlan(text, settings);
       if (!llmFallbackResult.fallbackToLocal) {
         return llmFallbackResult;
       }
-      log.warn('LLM fallback failed:', llmFallbackResult.error);
+      return {
+        ok: false,
+        intent: 'unknown',
+        confidence: 0,
+        source: 'llm-error',
+        error: `LLM error (${llmFallbackResult.error}) & local NLU could not match "${text}"`,
+        spoken: 'Could not understand that command'
+      };
     }
     return {
       ok: false,
@@ -391,7 +463,7 @@ async function processCommandTranscript(text) {
       slots,
       source: classification.source,
       error: `Did not understand: "${text}"`,
-      spoken: "Sorry, I didn't understand that command. Say help for options."
+      spoken: "I didn't understand that. Say help for commands."
     };
   }
 
@@ -399,7 +471,6 @@ async function processCommandTranscript(text) {
 }
 
 async function dispatchClassifiedCommand(text, classification, slots, settings, preResolved = {}) {
-  // Handle browser/UI-level intents first.
   const browserRes = await executeBrowserIntent(classification.intent, slots);
   if (browserRes) {
     await appendHistory({
@@ -426,8 +497,6 @@ async function dispatchClassifiedCommand(text, classification, slots, settings, 
     ...preResolved
   };
 
-  // If semantic embeddings are enabled and element/section isn't resolved yet,
-  // scan the DOM and let sidepanel compute MiniLM semantic scores in WASM.
   const needsSemanticTarget =
     settings.embeddingsEnabled &&
     !preResolved.skipSemantic &&
@@ -445,7 +514,7 @@ async function dispatchClassifiedCommand(text, classification, slots, settings, 
         slots,
         source: classification.source,
         error: scanRes.error,
-        spoken: scanRes.restricted ? 'Cannot run on this browser page' : 'Unable to reach this page'
+        spoken: scanRes.restricted ? 'Cannot run on this browser page' : 'Unable to reach page'
       };
     }
     if (scanRes.response?.ok) {
@@ -480,13 +549,12 @@ async function dispatchClassifiedCommand(text, classification, slots, settings, 
       slots,
       source: classification.source,
       error: tabResult.error,
-      spoken: tabResult.restricted ? 'Cannot run on this browser page' : 'Unable to reach this page'
+      spoken: tabResult.restricted ? 'Cannot run on this browser page' : 'Unable to reach page'
     };
   }
 
   const pageResp = tabResult.response || { ok: false, error: 'Empty response from page' };
 
-  // Handle fallback search redirect if the page had no search box.
   if (!pageResp.ok && pageResp.fallbackSearchUrl) {
     await chrome.tabs.update(tabResult.tabId, { url: pageResp.fallbackSearchUrl });
     return {
@@ -521,82 +589,79 @@ async function dispatchClassifiedCommand(text, classification, slots, settings, 
   };
 }
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  (async () => {
-    switch (message?.type) {
-      case 'VOICE_TRANSCRIPT': {
-        const { text, isFinal } = message;
-        await setSessionState({
-          lastTranscript: text || '',
-          lastStatus: isFinal ? `Command: "${text}"` : 'Listening...'
-        });
-
-        if (!isFinal) {
-          const preview = await sendToActiveTab({
-            type: 'SHOW_HEARD_TOAST',
-            text,
-            isFinal: false
+if (typeof chrome !== 'undefined' && chrome.runtime?.onMessage) {
+  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    (async () => {
+      switch (message?.type) {
+        case 'VOICE_TRANSCRIPT': {
+          const { text, isFinal } = message;
+          await setSessionState({
+            lastTranscript: text || '',
+            lastStatus: isFinal ? `Command: "${text}"` : 'Listening...'
           });
-          sendResponse(preview);
+
+          if (!isFinal) {
+            sendResponse({ ok: true, interim: true });
+            break;
+          }
+
+          const result = await processCommandTranscript(text);
+          sendResponse(result);
           break;
         }
 
-        const result = await processCommandTranscript(text);
-        sendResponse(result);
-        break;
-      }
-
-      case 'LLM_FALLBACK': {
-        const settings = await getSettings();
-        if (!settings.llmEnabled || !settings.llmApiKey) {
-          sendResponse({
-            ok: false,
-            intent: 'unknown',
-            confidence: 0,
-            source: 'local',
-            error: `Did not understand: "${message.text}"`,
-            spoken: "Sorry, I didn't understand that command."
-          });
+        case 'LLM_FALLBACK': {
+          const settings = await getSettings();
+          if (!hasLlmConfigured(settings)) {
+            sendResponse({
+              ok: false,
+              intent: 'unknown',
+              confidence: 0,
+              source: 'local',
+              error: `Did not understand: "${message.text}"`,
+              spoken: "I didn't understand that command."
+            });
+            break;
+          }
+          const llmRes = await executeLLMPlan(message.text, settings);
+          sendResponse(llmRes);
           break;
         }
-        const llmRes = await executeLLMPlan(message.text, settings);
-        sendResponse(llmRes);
-        break;
+
+        case 'EXECUTE_RESOLVED_COMMAND': {
+          const settings = await getSettings();
+          const { text, classification, slots, resolvedElementId, resolvedSectionId } = message;
+          const result = await dispatchClassifiedCommand(
+            text || classification?.intent || '',
+            classification || { intent: message.command?.intent, confidence: 1, source: 'semantic' },
+            slots || message.command?.slots || {},
+            settings,
+            { resolvedElementId, resolvedSectionId, skipSemantic: true }
+          );
+          sendResponse(result);
+          break;
+        }
+
+        case 'SET_LISTENING_STATE': {
+          const state = await setSessionState({
+            listening: Boolean(message.listening),
+            lastStatus: message.listening ? 'Listening...' : 'Paused'
+          });
+          sendResponse({ ok: true, state });
+          break;
+        }
+
+        case 'GET_SESSION_STATE': {
+          const state = await getSessionState();
+          sendResponse({ ok: true, state });
+          break;
+        }
+
+        default:
+          sendResponse({ ok: false, error: `Unknown message type: ${message?.type}` });
       }
+    })();
 
-      case 'EXECUTE_RESOLVED_COMMAND': {
-        const settings = await getSettings();
-        const { text, classification, slots, resolvedElementId, resolvedSectionId } = message;
-        const result = await dispatchClassifiedCommand(
-          text || classification?.intent || '',
-          classification || { intent: message.command?.intent, confidence: 1, source: 'semantic' },
-          slots || message.command?.slots || {},
-          settings,
-          { resolvedElementId, resolvedSectionId, skipSemantic: true }
-        );
-        sendResponse(result);
-        break;
-      }
-
-      case 'SET_LISTENING_STATE': {
-        const state = await setSessionState({
-          listening: Boolean(message.listening),
-          lastStatus: message.listening ? 'Listening...' : 'Paused'
-        });
-        sendResponse({ ok: true, state });
-        break;
-      }
-
-      case 'GET_SESSION_STATE': {
-        const state = await getSessionState();
-        sendResponse({ ok: true, state });
-        break;
-      }
-
-      default:
-        sendResponse({ ok: false, error: `Unknown message type: ${message?.type}` });
-    }
-  })();
-
-  return true;
-});
+    return true;
+  });
+}

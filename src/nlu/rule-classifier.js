@@ -198,20 +198,22 @@ const RULE_TABLE = [
       { re: /^(?:jump\s+to|skip\s+to)\s+(?:the\s+)?(.+)$/, score: 0.86 }
     ]
   },
-  // Open URL (detect domain/URL cues before generic click)
+  // Open URL ONLY when target looks like a domain, URL, or well-known external site.
+  // Otherwise "go to login" or "open cart" should target elements/sections on the current page.
   {
     intent: 'open_url',
     patterns: [
-      { re: /^(?:go\s+to|open|visit|navigate\s+to|browse\s+to|load)\s+(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z]{2,})+(?:\/\S*)?$/, score: 0.95 },
-      { re: /^(?:go\s+to|visit|navigate\s+to)\s+(.+)$/, score: 0.82 }
+      { re: /^(?:go\s+to|open|visit|navigate\s+to|browse\s+to|load)\s+(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z]{2,})+(?:\/\S*)?$/, score: 0.96 },
+      { re: /^(?:go\s+to|open|visit|navigate\s+to|browse\s+to|load)\s+[a-z0-9-]+\s+dot\s+(?:com|org|net|edu|io|dev|pk|uk)$/, score: 0.95 },
+      { re: /^(?:go\s+to|open|visit|navigate\s+to)\s+(?:google|youtube|wikipedia|github|reddit|amazon|gmail|bbc)$/, score: 0.93 }
     ]
   },
   // Click element
   {
     intent: 'click',
     patterns: [
-      { re: /^(?:click|tap|press|select|choose|hit|activate)\s+(?:on\s+)?(?:the\s+)?(.+)$/, score: 0.92 },
-      { re: /^open\s+(?:the\s+)?(.+)$/, score: 0.78 }
+      { re: /^(?:click|tap|press|select|choose|hit|activate)\s+(?:on\s+)?(?:the\s+)?(.+)$/, score: 0.93 },
+      { re: /^(?:go\s+to|open)\s+(?:the\s+)?(.+)$/, score: 0.84 }
     ]
   }
 ];

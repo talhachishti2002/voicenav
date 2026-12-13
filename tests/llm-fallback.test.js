@@ -106,3 +106,34 @@ test('isMultiStepCommand detects chained voice instructions', () => {
   assert.equal(isMultiStepCommand('search for black running shoes and open the first result'), true);
   assert.equal(isMultiStepCommand('scroll down'), false);
 });
+
+test('planWithLLM supports Anthropic Claude, local Ollama, and speak_answer schema', async () => {
+  const mockAnthropic = async () => ({
+    ok: true,
+    json: async () => ({
+      content: [{ text: '{"reply":"Summarizing","actions":[{"type":"speak_answer","text":"This is a test shop."}]}' }]
+    })
+  });
+  const claudeRes = await planWithLLM('what is this page about', MOCK_DESCRIPTORS, {
+    provider: 'anthropic',
+    model: 'claude-sonnet-4-20250514',
+    apiKey: 'fake-anthropic-key',
+    fetchImpl: mockAnthropic
+  });
+  assert.equal(claudeRes.ok, true);
+  assert.equal(claudeRes.plan.actions[0].type, 'speak_answer');
+
+  const mockOllama = async () => ({
+    ok: true,
+    json: async () => ({
+      choices: [{ message: { content: '{"actions":[{"type":"click","id":3}]}' } }]
+    })
+  });
+  const ollamaRes = await planWithLLM('open the black running shoes', MOCK_DESCRIPTORS, {
+    provider: 'ollama',
+    model: 'qwen2.5:3b',
+    fetchImpl: mockOllama
+  });
+  assert.equal(ollamaRes.ok, true);
+  assert.equal(ollamaRes.plan.actions[0].id, 3);
+});

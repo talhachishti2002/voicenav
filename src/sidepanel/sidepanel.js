@@ -1,6 +1,6 @@
 import { createLogger } from '../utils/logger.js';
 import { getSettings, saveSettings, getHistory } from '../utils/storage.js';
-import { speak, stopSpeaking } from '../tts/speak.js';
+import { speak, stopSpeaking, isCurrentlySpeaking, getLastSpokenText } from '../tts/speak.js';
 import { INTENTS } from '../nlu/intents.js';
 import { extractSlots } from '../nlu/slot-extractor.js';
 import { rankElementsHybrid } from '../matching/tfidf.js';
@@ -15,6 +15,7 @@ const log = createLogger('SidePanel');
 
 const micBtn = document.getElementById('mic-toggle-btn');
 const micBtnLabel = document.getElementById('mic-btn-label');
+const aiModeLabel = document.getElementById('ai-mode-label');
 const ttsToggle = document.getElementById('tts-toggle');
 const embeddingsToggle = document.getElementById('embeddings-toggle');
 const pttHint = document.getElementById('ptt-hint');
@@ -40,6 +41,20 @@ let shouldKeepListening = false;
 let cachedSettings = null;
 let networkRetryCount = 0;
 let pttActive = false;
+let processingCommand = false;
+let lastDispatchedText = '';
+let lastDispatchedAt = 0;
+
+function formatActiveEngine(s) {
+  if (s?.llmEnabled && (s.llmProvider === 'ollama' || s.llmApiKey)) {
+    const model = s.llmModel || (s.llmProvider === 'ollama' ? 'qwen2.5:3b' : 'LLM');
+    return `High-Level LLM (${model})`;
+  }
+  if (s?.embeddingsEnabled) {
+    return 'Local AI + MiniLM Embeddings';
+  }
+  return 'Local AI (Rules + Naive Bayes)';
+}
 
 async function refreshSettings() {
   cachedSettings = await getSettings();
@@ -49,13 +64,16 @@ async function refreshSettings() {
   if (embeddingsToggle) {
     embeddingsToggle.checked = Boolean(cachedSettings.embeddingsEnabled);
   }
+  if (aiModeLabel) {
+    aiModeLabel.textContent = formatActiveEngine(cachedSettings);
+  }
   document.body.classList.toggle('high-contrast', Boolean(cachedSettings.highContrast));
   if (pttHint) {
     pttHint.innerHTML = cachedSettings.pushToTalk
       ? 'Hold <kbd>Space</kbd> to talk'
       : '<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>';
   }
-  updateButtonUI(isListening);
+  updateButtonUI(shouldKeepListening || isListening);
   return cachedSettings;
 }
 
@@ -153,7 +171,7 @@ async function resolveSemanticIfNeeded(text, reply) {
       });
     } else {
       const settings = cachedSettings || await refreshSettings();
-      if (settings.llmEnabled && settings.llmApiKey) {
+      if (settings.llmEnabled && (settings.llmProvider === 'ollama' || settings.llmApiKey)) {
         currentReply = await chrome.runtime.sendMessage({ type: 'LLM_FALLBACK', text });
       } else {
         currentReply = {
@@ -162,11 +180,11 @@ async function resolveSemanticIfNeeded(text, reply) {
           confidence: semIntent.confidence,
           source: 'semantic',
           error: `Did not understand: "${text}"`,
-          spoken: "Sorry, I didn't understand that command."
+          spoken: "I didn't understand that."
         };
       }
     }
-    setStatus(isListening ? 'Listening' : 'Idle', isListening ? 'listening' : 'idle');
+    setStatus(shouldKeepListening ? 'Listening' : 'Idle', shouldKeepListening ? 'listening' : 'idle');
   }
 
   if (currentReply?.needsSemanticMatching) {
@@ -200,7 +218,7 @@ async function resolveSemanticIfNeeded(text, reply) {
         resolvedElementId: best && best.score >= 0.28 ? best.descriptor.id : undefined
       });
     }
-    setStatus(isListening ? 'Listening' : 'Idle', isListening ? 'listening' : 'idle');
+    setStatus(shouldKeepListening ? 'Listening' : 'Idle', shouldKeepListening ? 'listening' : 'idle');
   }
 
   return currentReply;
@@ -208,18 +226,37 @@ async function resolveSemanticIfNeeded(text, reply) {
 
 async function handleTranscript(text, isFinal, confidence = 1) {
   renderTranscript(text, isFinal, confidence);
+
+  // Never spam the service worker or page toasts with interim words
+  if (!isFinal) return;
+
+  const cleanLower = text.trim().toLowerCase();
+  const now = Date.now();
+  // Deduplicate rapid repeated final results from continuous ASR
+  if (cleanLower === lastDispatchedText && now - lastDispatchedAt < 1200) {
+    return;
+  }
+  if (processingCommand) {
+    return;
+  }
+
+  lastDispatchedText = cleanLower;
+  lastDispatchedAt = now;
+  processingCommand = true;
+
   const settings = cachedSettings || await refreshSettings();
+  if (settings.llmEnabled && (settings.llmProvider === 'ollama' || settings.llmApiKey)) {
+    setStatus('Thinking...', 'listening');
+  }
 
   try {
     let reply = await chrome.runtime.sendMessage({
       type: 'VOICE_TRANSCRIPT',
       text,
-      isFinal,
+      isFinal: true,
       confidence,
-      timestamp: Date.now()
+      timestamp: now
     });
-
-    if (!isFinal) return;
 
     if (settings.embeddingsEnabled && (reply?.needsSemanticIntent || reply?.needsSemanticMatching)) {
       reply = await resolveSemanticIfNeeded(text, reply);
@@ -241,14 +278,9 @@ async function handleTranscript(text, isFinal, confidence = 1) {
       renderHelp(reply.commands, reply.contextHint || '');
     }
 
-    if (reply?.textToRead) {
-      speak(reply.textToRead, {
-        enabled: settings.ttsEnabled,
-        rate: settings.speechRate,
-        lang: settings.language
-      });
-    } else if (reply?.spoken) {
-      speak(reply.spoken, {
+    const speakText = reply?.textToRead || reply?.spoken || '';
+    if (speakText) {
+      speak(speakText, {
         enabled: settings.ttsEnabled,
         rate: settings.speechRate,
         lang: settings.language
@@ -266,8 +298,13 @@ async function handleTranscript(text, isFinal, confidence = 1) {
     }
   } catch (err) {
     log.error('Failed to process transcript:', err);
-    if (isFinal) {
-      appendLog(text, err.message, false);
+    appendLog(text, err.message, false);
+  } finally {
+    processingCommand = false;
+    if (shouldKeepListening) {
+      setStatus('Listening', 'listening');
+    } else {
+      setStatus('Idle', 'idle');
     }
   }
 }
@@ -298,6 +335,11 @@ async function initSpeechRecognition() {
   };
 
   rec.onresult = async (event) => {
+    // Echo gate: ignore microphone pickup while VoiceNav TTS is speaking (plus 550ms tail)
+    if (isCurrentlySpeaking(550)) {
+      return;
+    }
+
     let interim = '';
     let finalText = '';
     let confidence = 0;
@@ -313,15 +355,26 @@ async function initSpeechRecognition() {
     }
 
     const displayText = (finalText || interim).trim();
-    if (!displayText) return;
-    await handleTranscript(displayText, Boolean(finalText.trim()), confidence);
+    if (!displayText || displayText.length < 2) return;
+
+    const isFinal = Boolean(finalText.trim());
+
+    // Ignore acoustic noise blips or self-echo of last spoken TTS phrase
+    if (isFinal) {
+      if (confidence > 0 && confidence < 0.25) return;
+      const lastTts = getLastSpokenText();
+      if (lastTts && displayText.toLowerCase() === lastTts) return;
+    }
+
+    await handleTranscript(displayText, isFinal, confidence);
   };
 
   rec.onerror = (event) => {
     log.warn('SpeechRecognition error:', event.error);
     if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
       shouldKeepListening = false;
-      showError('Microphone permission denied. Click the lock/tune icon in Chrome or open chrome://settings/content/microphone to allow VoiceNav.');
+      updateButtonUI(false);
+      showError('Microphone permission denied. Click the tune/lock icon in Chrome or open chrome://settings/content/microphone to allow VoiceNav.');
       setStatus('Mic Denied', 'error');
     } else if (event.error === 'network') {
       networkRetryCount += 1;
@@ -336,6 +389,7 @@ async function initSpeechRecognition() {
         }, delayMs);
       } else {
         shouldKeepListening = false;
+        updateButtonUI(false);
         showError('Speech recognition network error persisted. Check internet connection or use the manual command box below.');
         setStatus('Network Error', 'error');
       }
@@ -346,18 +400,21 @@ async function initSpeechRecognition() {
 
   rec.onend = () => {
     isListening = false;
-    updateButtonUI(false);
-    if (shouldKeepListening && networkRetryCount === 0) {
-      setTimeout(() => {
-        if (shouldKeepListening && recognition) {
-          try {
-            recognition.start();
-          } catch (err) {
-            log.debug('Restart ignored:', err.message);
+    if (shouldKeepListening) {
+      // Keep UI calm ("Listening") during Chrome's silent continuous restart—no flickering!
+      if (networkRetryCount === 0) {
+        setTimeout(() => {
+          if (shouldKeepListening && recognition && !isListening) {
+            try {
+              recognition.start();
+            } catch (err) {
+              log.debug('Restart ignored:', err.message);
+            }
           }
-        }
-      }, 200);
-    } else if (!shouldKeepListening) {
+        }, 160);
+      }
+    } else {
+      updateButtonUI(false);
       setStatus('Idle', 'idle');
       chrome.runtime.sendMessage({ type: 'SET_LISTENING_STATE', listening: false }).catch(() => {});
     }
@@ -374,6 +431,8 @@ async function startListening() {
   const settings = await refreshSettings();
   recognition.lang = settings.language || 'en-US';
   shouldKeepListening = true;
+  updateButtonUI(true);
+  setStatus('Listening', 'listening');
   try {
     recognition.start();
   } catch (err) {
@@ -383,11 +442,10 @@ async function startListening() {
 
 function stopListening() {
   shouldKeepListening = false;
+  updateButtonUI(false);
+  setStatus('Idle', 'idle');
   if (recognition && isListening) {
     recognition.stop();
-  } else {
-    updateButtonUI(false);
-    setStatus('Idle', 'idle');
   }
 }
 
@@ -400,7 +458,6 @@ micBtn.addEventListener('click', () => {
   }
 });
 
-// Push-to-Talk via mouse hold on mic button or Spacebar in side panel
 micBtn.addEventListener('mousedown', () => {
   if (cachedSettings?.pushToTalk && !pttActive) {
     pttActive = true;
@@ -443,7 +500,7 @@ embeddingsToggle?.addEventListener('change', async () => {
     try {
       await initEmbeddings();
       appendLog('Semantic AI ready', 'Loaded Xenova/all-MiniLM-L6-v2 (quantized)', true);
-      setStatus(isListening ? 'Listening' : 'Idle', isListening ? 'listening' : 'idle');
+      setStatus(shouldKeepListening ? 'Listening' : 'Idle', shouldKeepListening ? 'listening' : 'idle');
     } catch (err) {
       showError(`Failed to load embeddings model: ${err.message}`);
       embeddingsToggle.checked = false;

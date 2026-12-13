@@ -91,16 +91,17 @@ function resolveTarget(query, descriptors, options = {}) {
 
   const top = ranked[0];
   const threshold = options.matchThreshold ?? 0.30;
-  const margin = options.disambiguationMargin ?? 0.05;
+  const margin = options.disambiguationMargin ?? 0.04;
 
   if (top.score < threshold) {
     return { status: 'none', matches: [] };
   }
 
-  // Check if runner-up is very close to top score -> disambiguate (unless top is a unique exact match)
+  // Only disambiguate when two or more candidates genuinely tie closely
   const closeMatches = ranked.filter((m) => top.score - m.score <= margin && m.score >= threshold).slice(0, 5);
   const isUniqueExact = top.breakdown?.exact === 1.0 && (ranked[1]?.breakdown?.exact ?? 0) < 1.0;
-  if (closeMatches.length > 1 && !isUniqueExact) {
+  const topInViewUnique = top.descriptor?.inViewport && closeMatches.filter((m) => m.descriptor?.inViewport).length === 1;
+  if (closeMatches.length > 1 && !isUniqueExact && !topInViewUnique) {
     return { status: 'ambiguous', matches: closeMatches };
   }
 

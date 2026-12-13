@@ -157,9 +157,9 @@ export function rankElementsHybrid(query, descriptors, options = {}) {
       score = (1 - semanticWeight) * score + semanticWeight * Math.max(0, semantic);
     }
 
-    // Small viewport boost for visible ties
+    // Prioritize visible in-viewport elements cleanly over offscreen footer duplicates
     if (desc.inViewport) {
-      score = Math.min(1, score * 1.03);
+      score = Math.min(1, score * 1.08);
     }
 
     results.push({

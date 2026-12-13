@@ -1,7 +1,8 @@
 /**
- * Optional LLM Fallback Planner (Phase 7).
- * Only runs when explicitly enabled by the user with their own locally stored API key.
- * Requests a strict JSON action plan and validates its schema before execution.
+ * High-Level LLM Agent Planner (Phase 7+).
+ * Supports Google Gemini (2.5 Pro / 2.5 Flash), OpenAI (GPT-4o / GPT-4.1),
+ * Anthropic Claude (Sonnet 4), and Local Ollama / OpenAI-compatible endpoints.
+ * Always enforces strict JSON schema validation before executing any action.
  */
 
 const ALLOWED_ACTION_TYPES = new Set([
@@ -10,20 +11,46 @@ const ALLOWED_ACTION_TYPES = new Set([
   'focus',
   'submit',
   'scroll',
+  'go_to_section',
   'open_url',
   'go_back',
-  'read_page'
+  'go_forward',
+  'reload',
+  'new_tab',
+  'close_tab',
+  'next_tab',
+  'prev_tab',
+  'zoom_in',
+  'zoom_out',
+  'show_numbers',
+  'hide_numbers',
+  'read_page',
+  'speak_answer'
 ]);
 
-export function buildCompactElementList(descriptors, limit = 60) {
-  return (descriptors || [])
+const DEFAULT_MODELS = {
+  gemini: 'gemini-2.5-pro',
+  openai: 'gpt-4o',
+  anthropic: 'claude-sonnet-4-20250514',
+  ollama: 'qwen2.5:3b'
+};
+
+export function buildCompactElementList(descriptors, limit = 120) {
+  const sorted = [...(descriptors || [])].sort((a, b) => Number(b.inViewport) - Number(a.inViewport));
+  return sorted
     .slice(0, limit)
-    .map((d) => ({
-      id: d.id,
-      tag: d.tag,
-      role: d.role || d.type || d.tag,
-      text: (d.text || d.ariaLabel || d.labelText || d.placeholder || d.title || '').slice(0, 80)
-    }))
+    .map((d) => {
+      const label = (d.text || d.ariaLabel || d.labelText || d.placeholder || d.title || d.alt || '').slice(0, 80);
+      const item = {
+        id: d.id,
+        tag: d.tag,
+        role: d.role || d.type || d.tag,
+        text: label
+      };
+      if (d.inViewport === false) item.offscreen = true;
+      if (d.href && d.href.length <= 80 && !d.href.startsWith('javascript:')) item.href = d.href;
+      return item;
+    })
     .filter((item) => item.text || ['input', 'textarea', 'select'].includes(item.tag));
 }
 
@@ -36,6 +63,11 @@ export function parseJsonPlan(rawText) {
   if (fenceMatch) {
     cleaned = fenceMatch[1].trim();
   }
+  const firstBrace = cleaned.indexOf('{');
+  const lastBrace = cleaned.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+  }
   return JSON.parse(cleaned);
 }
 
@@ -43,16 +75,17 @@ export function parseJsonPlan(rawText) {
  * Strictly validate an LLM-proposed action plan against allowed schemas and known element IDs.
  * Never executes unvalidated model output.
  */
-export function validateActionPlan(rawTextOrObj, validDescriptors = []) {
+export function validateActionPlan(rawTextOrObj, validDescriptors = [], validSections = []) {
   const plan = parseJsonPlan(rawTextOrObj);
   if (!plan || typeof plan !== 'object' || !Array.isArray(plan.actions)) {
     throw new Error('Plan must be an object with an "actions" array');
   }
-  if (plan.actions.length === 0 || plan.actions.length > 6) {
-    throw new Error('Plan must contain between 1 and 6 actions');
+  if (plan.actions.length === 0 || plan.actions.length > 8) {
+    throw new Error('Plan must contain between 1 and 8 actions');
   }
 
   const validIdSet = new Set(validDescriptors.map((d) => d.id));
+  const validSecSet = new Set(validSections.map((s) => s.id));
   const validated = [];
 
   for (const act of plan.actions) {
@@ -84,6 +117,16 @@ export function validateActionPlan(rawTextOrObj, validDescriptors = []) {
       cleanAction.direction = dir;
     }
 
+    if (act.type === 'go_to_section') {
+      if (Number.isInteger(act.sectionId) && (validSecSet.size === 0 || validSecSet.has(act.sectionId))) {
+        cleanAction.sectionId = act.sectionId;
+      } else if (typeof act.target === 'string' && act.target.trim()) {
+        cleanAction.target = act.target.trim().slice(0, 100);
+      } else {
+        throw new Error('Action "go_to_section" requires valid "sectionId" or "target"');
+      }
+    }
+
     if (act.type === 'open_url') {
       if (typeof act.url !== 'string' || !/^https?:\/\//i.test(act.url)) {
         throw new Error('Action "open_url" requires a safe http(s) URL');
@@ -91,47 +134,79 @@ export function validateActionPlan(rawTextOrObj, validDescriptors = []) {
       cleanAction.url = act.url;
     }
 
+    if (act.type === 'speak_answer') {
+      if (typeof act.text !== 'string' || !act.text.trim()) {
+        throw new Error('Action "speak_answer" requires non-empty "text"');
+      }
+      cleanAction.text = act.text.trim().slice(0, 500);
+    }
+
     validated.push(cleanAction);
   }
 
-  return { actions: validated };
+  return {
+    actions: validated,
+    reply: typeof plan.reply === 'string' ? plan.reply.trim().slice(0, 240) : ''
+  };
 }
 
-function buildPlannerPrompt(transcript, compactElements) {
+function buildPlannerPrompt(transcript, compactElements, pageContext = {}) {
+  const {
+    url = '',
+    title = '',
+    sections = [],
+    pageSnippet = '',
+    recentHistory = []
+  } = pageContext;
+
+  const compactSections = (sections || []).slice(0, 20).map((s) => ({ id: s.id, tag: s.tag, text: s.text }));
+  const compactHistory = (recentHistory || []).slice(0, 4).map((h) => `${h.text} -> ${h.intent}`);
+
   return [
-    'You are VoiceNav, an assistant that converts a user voice command into a strict JSON browser action plan.',
+    'You are VoiceNav, a high-level AI browser navigation agent.',
+    'Convert the user\'s spoken command into a safe, minimal JSON action plan.',
     'Respond ONLY with raw JSON matching this schema:',
-    '{"actions":[{"type":"click|type|focus|submit|scroll|open_url|go_back|read_page","id":12,"text":"...","direction":"down|up|top|bottom","url":"https://..."}]}',
+    '{"reply":"short confirmation (optional)","actions":[{"type":"click|type|focus|submit|scroll|go_to_section|open_url|go_back|go_forward|reload|new_tab|close_tab|next_tab|prev_tab|zoom_in|zoom_out|show_numbers|hide_numbers|read_page|speak_answer","id":12,"text":"...","direction":"down|up|top|bottom","sectionId":1,"target":"...","url":"https://..."}]}',
     'Rules:',
-    '- Only use element "id" values from the provided visible elements list.',
-    '- Include "id" for click, type, and focus actions.',
-    '- Include "text" for type actions.',
-    '- Never output explanations or markdown outside JSON.',
+    '- Pick exact element "id" values from Visible Elements when clicking, focusing, or typing.',
+    '- For searching on the current page: emit a "type" action on the search input id, then a "submit" action (or click the search button).',
+    '- For questions about the page ("what is this", "summarize"), emit {"type":"speak_answer","text":"..."} using Page Snippet.',
+    '- Never invent ids. Never output markdown or prose outside JSON.',
+    url ? `Page URL: ${url}` : '',
+    title ? `Page Title: ${title}` : '',
+    compactHistory.length ? `Recent commands: ${JSON.stringify(compactHistory)}` : '',
+    compactSections.length ? `Page sections: ${JSON.stringify(compactSections)}` : '',
+    pageSnippet ? `Page snippet: ${JSON.stringify(pageSnippet.slice(0, 500))}` : '',
     `User command: ${JSON.stringify(transcript)}`,
     `Visible elements: ${JSON.stringify(compactElements)}`
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 }
 
 /**
- * Call Gemini or OpenAI with timeout and return a schema-validated action plan.
+ * Call Gemini, OpenAI, Anthropic, or Local Ollama / OpenAI-compatible API with timeout
+ * and return a strict schema-validated action plan.
  */
 export async function planWithLLM(transcript, descriptors, options = {}) {
   const {
     provider = 'gemini',
+    model = '',
+    endpoint = 'http://localhost:11434/v1/chat/completions',
     apiKey = '',
-    timeoutMs = 10000,
-    fetchImpl = globalThis.fetch
+    timeoutMs = 15000,
+    fetchImpl = globalThis.fetch,
+    pageContext = {}
   } = options;
 
-  if (!apiKey) {
+  if (provider !== 'ollama' && !apiKey) {
     throw new Error('No LLM API key configured in Options.');
   }
   if (typeof fetchImpl !== 'function') {
     throw new Error('fetch API unavailable.');
   }
 
+  const chosenModel = (model || DEFAULT_MODELS[provider] || DEFAULT_MODELS.gemini).trim();
   const compactElements = buildCompactElementList(descriptors);
-  const prompt = buildPlannerPrompt(transcript, compactElements);
+  const prompt = buildPlannerPrompt(transcript, compactElements, pageContext);
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -139,26 +214,62 @@ export async function planWithLLM(transcript, descriptors, options = {}) {
   try {
     let rawText = '';
 
-    if (provider === 'openai') {
-      const res = await fetchImpl('https://api.openai.com/v1/chat/completions', {
+    if (provider === 'openai' || provider === 'ollama') {
+      const targetUrl = provider === 'ollama'
+        ? (endpoint || 'http://localhost:11434/v1/chat/completions')
+        : 'https://api.openai.com/v1/chat/completions';
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+
+      const body = {
+        model: chosenModel,
+        temperature: 0,
+        messages: [
+          { role: 'system', content: 'You output strictly valid JSON action plans.' },
+          { role: 'user', content: prompt }
+        ]
+      };
+      if (provider === 'openai') {
+        body.response_format = { type: 'json_object' };
+      }
+
+      const res = await fetchImpl(targetUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+        signal: controller.signal
+      });
+      if (!res.ok) {
+        const hint = provider === 'ollama' && res.status === 403
+          ? ' (Start Ollama with OLLAMA_ORIGINS=* to allow extension requests)'
+          : '';
+        throw new Error(`${provider} API error (${res.status})${hint}`);
+      }
+      const data = await res.json();
+      rawText = data.choices?.[0]?.message?.content || '';
+    } else if (provider === 'anthropic') {
+      const res = await fetchImpl('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
         },
         body: JSON.stringify({
-          model: 'gpt-4o-mini',
+          model: chosenModel,
+          max_tokens: 512,
           temperature: 0,
-          response_format: { type: 'json_object' },
           messages: [{ role: 'user', content: prompt }]
         }),
         signal: controller.signal
       });
-      if (!res.ok) throw new Error(`OpenAI API error (${res.status})`);
+      if (!res.ok) throw new Error(`Anthropic API error (${res.status})`);
       const data = await res.json();
-      rawText = data.choices?.[0]?.message?.content || '';
+      rawText = data.content?.[0]?.text || '';
     } else {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const res = await fetchImpl(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -176,8 +287,8 @@ export async function planWithLLM(transcript, descriptors, options = {}) {
       rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
     }
 
-    const plan = validateActionPlan(rawText, descriptors);
-    return { ok: true, plan, provider };
+    const plan = validateActionPlan(rawText, descriptors, pageContext.sections || []);
+    return { ok: true, plan, provider, model: chosenModel };
   } catch (err) {
     if (err.name === 'AbortError') {
       return { ok: false, error: `LLM request timed out after ${timeoutMs}ms` };
@@ -189,9 +300,22 @@ export async function planWithLLM(transcript, descriptors, options = {}) {
 }
 
 /**
- * Heuristic check for multi-step commands that benefit from LLM planning when enabled.
+ * Heuristic check for multi-step or complex natural commands that benefit from a high-level LLM.
  */
 export function isMultiStepCommand(transcript) {
   if (!transcript || typeof transcript !== 'string') return false;
-  return /\b(?:and\s+(?:then\s+)?(?:click|open|select|submit|press|type|go\s+to)|then\s+(?:click|open|submit))\b/i.test(transcript);
+  return /\b(?:and\s+(?:then\s+)?(?:click|open|select|submit|press|type|go\s+to|search|scroll)|then\s+(?:click|open|submit))\b/i.test(transcript);
+}
+
+export function isComplexOrConversationalCommand(transcript) {
+  if (!transcript || typeof transcript !== 'string') return false;
+  const trimmed = transcript.trim();
+  if (isMultiStepCommand(trimmed)) return true;
+  if (/^(?:what|who|where|when|why|how|summarize|explain|tell\s+me|find\s+the\s+(?:first|second|third|best|cheapest|latest))\b/i.test(trimmed)) {
+    return true;
+  }
+  if (/\b(?:first|second|third|fourth|fifth|last)\s+(?:result|link|video|item|article|product|button)\b/i.test(trimmed)) {
+    return true;
+  }
+  return trimmed.split(/\s+/).length >= 7;
 }

@@ -143,13 +143,20 @@ export function extractSlots(transcript, intent) {
     }
 
     case 'click': {
-      const m = norm.match(/^(?:click|clik|tap|press|select|choose|hit|activate|open)\s+(?:on\s+)?(?:the\s+)?(.+)$/);
+      const m = norm.match(/^(?:click|clik|tap|press|select|choose|hit|activate|open|go\s+to)\s+(?:on\s+)?(?:the\s+)?(.+)$/);
       let target = (m ? m[1] : norm)
         .replace(/\s+(?:button|link|icon|tab|item|element)$/i, '')
         .trim();
       const numOnly = target.match(/^(?:number|item|#)?\s*(\d+)$/);
       if (numOnly) {
         slots.number = Number.parseInt(numOnly[1], 10);
+      } else {
+        // Also support spoken ordinals/numbers in "click number five" / "click third"
+        const numWordMatch = target.match(/^(?:number|item)\s+([a-z]+)$/);
+        if (numWordMatch && Object.hasOwn(NUMBER_WORDS, numWordMatch[1])) {
+          slots.number = NUMBER_WORDS[numWordMatch[1]];
+          target = String(slots.number);
+        }
       }
       slots.target = target || null;
       break;

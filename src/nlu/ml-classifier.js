@@ -130,17 +130,22 @@ export function predictNaiveBayes(text, model) {
 
   let bestIntent = 'unknown';
   let bestProb = 0;
+  let secondProb = 0;
   for (const cls of model.classes) {
     probs[cls] /= sumExp || 1;
     if (probs[cls] > bestProb) {
+      secondProb = bestProb;
       bestProb = probs[cls];
       bestIntent = cls;
+    } else if (probs[cls] > secondProb) {
+      secondProb = probs[cls];
     }
   }
 
   return {
     intent: bestIntent,
     confidence: bestProb,
+    margin: bestProb - secondProb,
     source: 'ml-nb',
     scores: probs
   };

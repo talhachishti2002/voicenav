@@ -107,7 +107,17 @@
           const { scanner } = await loadModules();
           const descriptors = scanner.scanDOM(document);
           const sections = scanner.scanSections(document);
-          sendResponse({ ok: true, descriptors, sections, cacheVersion: scanner.getCacheVersion() });
+          const mainRoot = document.querySelector('main, article, [role="main"]') || document.body;
+          const pageSnippet = (mainRoot?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 600);
+          sendResponse({
+            ok: true,
+            descriptors,
+            sections,
+            pageTitle: document.title || '',
+            pageUrl: window.location.href,
+            pageSnippet,
+            cacheVersion: scanner.getCacheVersion()
+          });
         } catch (err) {
           sendResponse({ ok: false, error: err.message });
         }
